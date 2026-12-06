@@ -26,6 +26,10 @@ import cywebHostResolver from '../src/runtime/mfRuntimePlugin.js'
 
 const DEV_ENTRY = 'http://localhost:5500/remoteEntry.js'
 const HOST_ENTRY = 'https://web.cytoscape.org/remoteEntry.js'
+const ALIASED_HOST = {
+  name: '__mfe_internal__template__mf_owner__1__cyweb',
+  alias: 'cyweb',
+}
 
 type Descriptor = { name?: unknown; remoteEntry?: unknown; apiVersion?: unknown }
 
@@ -36,16 +40,19 @@ const setDescriptor = (descriptor: Descriptor | undefined): void => {
 }
 
 /** Builds an instance with the resolver registered and `cyweb` declared. */
-const initWith = (entry: string): ModuleFederation =>
+const initWith = (
+  entry: string,
+  remote: { name: string; alias?: string } = { name: 'cyweb' },
+): ModuleFederation =>
   new ModuleFederation({
     name: 'template',
-    remotes: [{ name: 'cyweb', entry, type: 'module' }],
+    remotes: [{ ...remote, entry, type: 'module' }],
     plugins: [cywebHostResolver()],
   })
 
-const entryOf = (instance: ModuleFederation): string | undefined =>
+const entryOf = (instance: ModuleFederation, name = 'cyweb'): string | undefined =>
   (instance.options.remotes as Array<{ name: string; entry?: string }>).find(
-    (r) => r.name === 'cyweb',
+    (r) => r.name === name,
   )?.entry
 
 afterEach(() => setDescriptor(undefined))
@@ -75,6 +82,25 @@ describe('cyweb-host-resolver', () => {
     })
 
     expect(entryOf(instance)).toBe(second)
+  })
+
+  it('replaces the entry when cyweb is the remote alias', () => {
+    setDescriptor({ name: 'cyweb', remoteEntry: HOST_ENTRY, apiVersion: '1.0' })
+    const instance = initWith(CYWEB_HOST_REQUIRED, ALIASED_HOST)
+    expect(entryOf(instance, ALIASED_HOST.name)).toBe(HOST_ENTRY)
+  })
+
+  it('throws for the aliased host when no descriptor is published', () => {
+    setDescriptor(undefined)
+    expect(() => initWith(CYWEB_HOST_REQUIRED, ALIASED_HOST)).toThrow(
+      /\[cyweb-host-resolver\] This app must be loaded by Cytoscape Web/,
+    )
+  })
+
+  it('leaves a remote ending in __cyweb alone when its alias is different', () => {
+    setDescriptor({ name: 'cyweb', remoteEntry: HOST_ENTRY, apiVersion: '1.0' })
+    const instance = initWith(DEV_ENTRY, { ...ALIASED_HOST, alias: 'other' })
+    expect(entryOf(instance, ALIASED_HOST.name)).toBe(DEV_ENTRY)
   })
 
   it('leaves a dev build alone when no descriptor is published', () => {
