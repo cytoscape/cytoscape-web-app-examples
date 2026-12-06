@@ -20,7 +20,7 @@ import { CYWEB_HOST_REQUIRED } from './cywebHostSentinel.js'
 // @module-federation/sdk, whose ModuleFederationPlugin.d.ts does
 // `import webpack from "webpack"`. Apps keep `skipLibCheck: false` on purpose,
 // so that import would break their typecheck.
-type RemoteEntryRecord = { name?: string; entry?: string }
+type RemoteEntryRecord = { name?: string; alias?: string; entry?: string }
 type BeforeInitArgs = {
   userOptions: { remotes?: RemoteEntryRecord[] }
   options: { remotes?: RemoteEntryRecord[] }
@@ -85,7 +85,9 @@ export default function cywebHostResolver(): MfRuntimePlugin {
       // of the two works in exactly one of the two cases — silently.
       for (const list of [args.userOptions.remotes, args.options.remotes]) {
         for (const remote of list ?? []) {
-          if (remote.name !== HOST_REMOTE_NAME || !('entry' in remote)) continue
+          const isHostRemote =
+            remote.alias === HOST_REMOTE_NAME || remote.name === HOST_REMOTE_NAME
+          if (!isHostRemote || !('entry' in remote)) continue
 
           if (hostEntry !== undefined) {
             remote.entry = hostEntry
