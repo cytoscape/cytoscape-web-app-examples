@@ -6,23 +6,16 @@
 > **Status: Prerequisite and Phase 0 COMPLETE (2026-10-07); the Phase 0 follow-up and
 > Phase 1 COMPLETE (2026-11-17), merged in #27; Phase 2 COMPLETE (2026-11-18), merged in
 > #28; Phase 3 COMPLETE (2026-11-18), merged in #29; Phase 4 COMPLETE (2026-11-20), merged
-> in #30; Phase 5 STARTED (2026-11-20). Step 1 is done (2026-11-21): the Pages landing page
-> was corrected (#31) and the published apps rebuilt (#33), then `development` was merged into
-> `main` (#32). Pages now serves `llms.txt`, and the README links it. Step 2 started
-> (2026-11-21): the three defects that the review of #32 found in the scaffolder and in
-> `app-runtime` are fixed (#35). The generated `AGENTS.md` now names `llms.txt`, and the
-> versions are bumped to `create-cytoscape-app@0.4.3` and `@cytoscape-web/app-runtime@0.4.1`
-> (#36). Step 3 is done (2026-11-23): both are published under `latest`. In Step 4, a project
-> made with the released scaffolder passes every check, and the README names its
-> `AGENTS.md`. The agent acceptance test passed both tasks (2026-11-23 and 2026-12-14). It
-> also found that the generated smoke test fixed the number of resources, so the first menu
-> item an agent added failed `npm test`. Step 5 fixed that in `create-cytoscape-app@0.4.4`
-> (#39), published under `latest` on 2026-12-15 and checked from the registry. Next: the
-> Final Verification below, then a merge into `main`.** The design is at revision 9:
+> in #30; Phase 5 COMPLETE (2026-12-15), merged in #34–#40. Pages serves `llms.txt` and the
+> README links it (#31–#34). The generated `AGENTS.md` names it from
+> `create-cytoscape-app@0.4.3` (#35, #36, published 2026-11-23). The agent acceptance test
+> passed both tasks, and found that the generated smoke test fixed the number of resources;
+> 0.4.4 fixed that (#39, published 2026-12-15). The Final Verification below is checked.
+> Next: a merge into `main`.** The design is at revision 9:
 > three reviews, a catalog of 25 recipes with a backlog, a plan for the published beta.5,
 > `llms.txt` committed into `docs/`, a review after a pause, the reviews of #27 and #28,
 > and Phase 3 as built. Work happens on the `cookbook` branch of this repository, which
-> `development` last merged at `2785047`, the merge of #36.
+> `development` last merged at `bdbc722`, the merge of #40.
 >
 > **Reviewed on 2026-11-16, after five weeks without work.** This repository did not
 > change. The host released 1.1.0 and 1.1.1, and its `development` moved to `7714c138`.
@@ -814,7 +807,7 @@ _Design: §4.9, §5_
 
 ---
 
-## Phase 5: Point the scaffolder at the cookbook 🔄 **STARTED (2026-11-20)** — Steps 1–5 done (2026-12-15)
+## Phase 5: Point the scaffolder at the cookbook ✅ **COMPLETE (2026-12-15)** — #34–#40
 
 _Design: §4.7, §4.8, §7_
 
@@ -1062,36 +1055,59 @@ Copy the record here each time it is refreshed.
 
 ## Final Verification
 
+Checked on 2026-12-15, at `bdbc722` (the merge of #40). What could run on a workstation was
+run again; the rest cites the phase where it was seen, and CI on `development`
+([49653876862](https://github.com/cytoscape/cytoscape-web-app-examples/actions/runs/49653876862)),
+where all nine jobs passed.
+
 ### Build & test
 
-- [ ] `npm run typecheck` passes, including `tsc -p cookbook`
-- [ ] `npm test` passes
-- [ ] `node scripts/cookbook-index.mjs --check` passes
-- [ ] The runner passes every case, and `--selftest` fails
-- [ ] `npm run manifest:validate`, `npm run check:imports` and `npm run verify:federation`
-      are unchanged
+- [x] `npm run typecheck` passes, including `tsc -p cookbook` (and `cookbook/runner/app`)
+- [x] `npm test` passes. Locally, `app-runtime`'s `manifestCommand.test.ts` fails six `--out`
+      cases on macOS's default `TMPDIR` (a known non-issue, below); with `TMPDIR` on a real
+      path all 421 pass. Every other workspace passes, and CI's `Test` job passes
+- [x] `node scripts/cookbook-index.mjs --check` passes: 25 recipes, the index, the record and
+      `docs/llms*.txt` are current
+- [x] The runner passes every case, and `--selftest` fails. Not re-run on 2026-12-15: nothing
+      under `recipes/`, `wiring/`, `runner/` or `cookbook/tsconfig.json` changed since
+      `591d91c` (2026-11-17), and `--check` confirms the record's digest
+      (`e0e5c1f2…`) matches the sources. That record is the runs of 2026-11-18 (Phase 3): 27
+      cases on 1.1.0 and on 1.1.1, with `--selftest` failing as it must
+- [x] `npm run manifest:validate`, `npm run check:imports` and `npm run verify:federation`
+      are unchanged: all pass after `npm run build` (28, 18, 28 and 28 federation checks)
 
 ### Contract (design §7)
 
-- [ ] 1 — Compiles with `skipLibCheck: false`; the resolved api-types version equals
-      `verified.json`
-- [ ] 2 — Every generator rejection has been seen failing
-- [ ] 3 — `--check` fails when an index-affecting field changes without regeneration
-- [ ] 4 — On `push` and `pull_request`, CI regenerates `docs/llms*.txt` for the pinned commit
-      from full history and finds them equal to the committed files
-- [ ] 5 — Every recipe has a passing real-host case, including the duplicate tab id and
-      disable cases
-- [ ] 6 — The runner waits for readiness, the active app and the boot report, serves an
-      empty app catalog and checks that it did, and cleans up in `finally`
-- [ ] 5 and 7 (hosts) — Every case passed on 1.1.0 and on 1.1.1. The record has both
-      entries, matched by tag commit and made from the same digest, and a run against
-      another commit wrote no entry
-- [ ] 7 — Changing anything under `recipes/`, `wiring/` or `runner/` without re-running the
-      runner fails CI; the generator refuses to write `docs/llms*.txt` from it
-- [ ] 8 — The Pages files were live before the scaffolder that points at them was published;
-      the scaffolder's version was bumped
-- [ ] 9 — A project scaffolded outside the monorepo pins the verified version and builds
-- [ ] 10 — The agent acceptance test is recorded above
+- [x] 1 — Compiles with `skipLibCheck: false`; the resolved api-types version equals
+      `verified.json`. `cookbook/tsconfig.json` sets it (Phase 1), the typecheck passes, and
+      `--check` compares the resolved version, `1.0.0-beta.5` from the registry
+- [x] 2 — Every generator rejection has been seen failing. `cookbook-index.mjs --selftest`
+      passes 31 fixtures, each rejected for the reason it names (re-run on 2026-12-15), and
+      CI runs it before `--check`
+- [x] 3 — `--check` fails when an index-affecting field changes without regeneration (seen
+      failing in Phase 2)
+- [x] 4 — On `push` and `pull_request`, CI regenerates `docs/llms*.txt` for the pinned commit
+      from full history and finds them equal to the committed files. The `Cookbook` job
+      checks out with `fetch-depth: 0` on both events, and on a pull request also checks that
+      the merge keeps the pin
+- [x] 5 — Every recipe has a passing real-host case, including the duplicate tab id and
+      disable cases (`behavior/duplicate-tab-id`, `behavior/disable`; Phase 3)
+- [x] 6 — The runner waits for readiness, the active app and the boot report, serves an
+      empty app catalog and checks that it did, and cleans up in `finally` (Phases 1 and 3,
+      each failure mode seen failing)
+- [x] 5 and 7 (hosts) — Every case passed on 1.1.0 and on 1.1.1. The record has both
+      entries, matched by tag commit (`6619411b`, `c3118c51`) and made from the same digest,
+      and a run against another commit wrote no entry (seen failing, Phase 1)
+- [x] 7 — Changing anything under `recipes/`, `wiring/` or `runner/` without re-running the
+      runner fails CI; the generator refuses to write `docs/llms*.txt` from it (seen failing
+      in Phase 2, with scratch commits)
+- [x] 8 — The Pages files were live before the scaffolder that points at them was published;
+      the scaffolder's version was bumped. Pages served `llms.txt` from 2026-11-21 (Step 1);
+      `create-cytoscape-app@0.4.3`, the first to name it, was published on 2026-11-23, and
+      0.4.4 on 2026-12-15
+- [x] 9 — A project scaffolded outside the monorepo pins the verified version and builds
+      (Step 4 with 0.4.3, Step 5 with 0.4.4: all five templates, from the registry)
+- [x] 10 — The agent acceptance test is recorded above (both tasks passed)
 - [x] 11 — The Phase 0 corrections and the follow-up landed before the README linked the
       cookbook
 
