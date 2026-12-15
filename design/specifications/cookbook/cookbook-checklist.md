@@ -6,14 +6,16 @@
 > **Status: Prerequisite and Phase 0 COMPLETE (2026-10-07); the Phase 0 follow-up and
 > Phase 1 COMPLETE (2026-11-17), merged in #27; Phase 2 COMPLETE (2026-11-18), merged in
 > #28; Phase 3 COMPLETE (2026-11-18), merged in #29; Phase 4 COMPLETE (2026-11-20), merged
-> in #30; Phase 5 STARTED (2026-11-20): the Pages landing page corrected before the merge
-> into `main`. Next: merge `development` into `main` so that Pages serves `llms.txt`; then
-> the README link, and the rest of Phase 5, which needs `llms.txt` live.** The design is at
-> revision 9:
+> in #30; Phase 5 COMPLETE (2026-12-15), merged in #34–#40. Pages serves `llms.txt` and the
+> README links it (#31–#34). The generated `AGENTS.md` names it from
+> `create-cytoscape-app@0.4.3` (#35, #36, published 2026-11-23). The agent acceptance test
+> passed both tasks, and found that the generated smoke test fixed the number of resources;
+> 0.4.4 fixed that (#39, published 2026-12-15). The Final Verification below is checked.
+> Next: a merge into `main`.** The design is at revision 9:
 > three reviews, a catalog of 25 recipes with a backlog, a plan for the published beta.5,
 > `llms.txt` committed into `docs/`, a review after a pause, the reviews of #27 and #28,
-> and Phase 3 as built. Work happens on the `cookbook` branch of this repository, which is
-> level with `development` at `fb5fad8`, the merge of #30.
+> and Phase 3 as built. Work happens on the `cookbook` branch of this repository, which
+> `development` last merged at `bdbc722`, the merge of #40.
 >
 > **Reviewed on 2026-11-16, after five weeks without work.** This repository did not
 > change. The host released 1.1.0 and 1.1.1, and its `development` moved to `7714c138`.
@@ -627,9 +629,39 @@ Hosts: dev servers from clean worktrees of the two tags, as in Phase 1.
       the menu item is "Manage Apps..." on 1.1.0 and on 1.1.1, and from 1.1.1 the listed apps
       are on already. Reworded to hold on both, as the README was in the Phase 0 follow-up
       (2026-11-20). Its other claims (the install allowlist, the manifest the install form
-      takes) hold at both tags
-- [ ] `llms.txt` and `llms-full.txt` are served from Pages, and their links resolve
-- [ ] The README's "Building with an AI assistant" section gains the `llms.txt` link
+      takes) hold at both tags. Merged in
+      [#31](https://github.com/cytoscape/cytoscape-web-app-examples/pull/31), merge commit
+      `2c696ec`; Codex found nothing
+- [x] **Found before the merge: the merge also republishes the apps.** `deploy-pages.yml`
+      had failed at its gate, the production host preflight, on the last two pushes to
+      `main`, so its deploy job had not run since May. The gate passed on 2026-11-20 (10 of
+      10 against https://web.cytoscape.org). Its deploy job builds the apps from source. The
+      builds committed in `docs/` dated from 2026-08-05, before the App SDK. With legacy Pages
+      also publishing `docs/` as committed, the deployment that finished last would decide
+      which apps were served.
+      [#33](https://github.com/cytoscape/cytoscape-web-app-examples/pull/33) committed a
+      fresh build, so that both deployments publish the same apps. It was built in a worktree
+      at `/tmp/cytoscape-web-app-examples`, because the SSR loader writes the build path into
+      each `remoteEntry.js` as dead literals. Before the merge, all four apps loaded from that
+      tree, served locally, in web.cytoscape.org, dev1 and a local host. Merge commit
+      `90acce5`; Codex found nothing
+- [x] **Merged into `main`**:
+      [#32](https://github.com/cytoscape/cytoscape-web-app-examples/pull/32), merge commit
+      `62f23e1` (2026-11-21), from `90acce5`, a merge and not a squash.
+      - Pages serves the Actions deployment, which finished last. 52 of the 56 app files are
+        byte-identical to `docs/`. The four `remoteEntry.js` differ only in the build path.
+      - `CI` and `Deploy GitHub Pages` passed.
+      - The push run of `Verify published apps` finished before the Actions deployment, so it
+        was run again afterwards
+        ([44872111013](https://github.com/cytoscape/cytoscape-web-app-examples/actions/runs/44872111013)):
+        all four apps load in dev1.
+      - **The review of #32**: Codex left three findings on code already on `development`.
+        None blocks the merge, which publishes `docs/` and no package. They are fixed before
+        the scaffolder is released (Phase 5, Step 2)
+- [x] `llms.txt` and `llms-full.txt` are served from Pages (200, byte-identical to `main`),
+      and their 42 distinct URLs answer 200
+- [x] The README's "Building with an AI assistant" section gains the `llms.txt` and
+      `llms-full.txt` links (2026-11-21)
 
 ---
 
@@ -775,7 +807,7 @@ _Design: §4.9, §5_
 
 ---
 
-## Phase 5: Point the scaffolder at the cookbook 🔄 **STARTED (2026-11-20)** — waiting for the merge into `main`
+## Phase 5: Point the scaffolder at the cookbook ✅ **COMPLETE (2026-12-15)** — #34–#40
 
 _Design: §4.7, §4.8, §7_
 
@@ -785,34 +817,119 @@ the pointer.
 
 ### Step 1 — Confirm the cookbook is live
 
-- [ ] `llms.txt` and `llms-full.txt` are served from Pages
-- [ ] Their header names the pinned examples commit, the host commit in `verified.json`, and
-      the api-types version
-- [ ] Every link in `llms.txt` resolves
+- [x] `llms.txt` and `llms-full.txt` are served from Pages, since the merge of #32
+      (2026-11-21)
+- [x] Their header names the pinned examples commit (`591d91c`), the host commits in
+      `verified.json` (`6619411b` for 1.1.0, `c3118c51` for 1.1.1), and the api-types version
+      (`1.0.0-beta.5`)
+- [x] Every link in `llms.txt` and `llms-full.txt` resolves: 42 distinct URLs, all 200
 
 ### Step 2 — Prepare the scaffolder
 
-- [ ] `AGENTS_PLACEHOLDER` in `scripts/sync-templates.mjs`: one section naming the `llms.txt`
-      URL. Regenerate the templates
-- [ ] `API_TYPES_VERSION` equals the version in `verified.json`. If beta.6 was published in
-      the meantime, its own pull request and a refreshed record come first (design D-15)
-- [ ] Bump the `create-cytoscape-app` version. The release workflow skips a version already on
-      npm. Bump `@cytoscape-web/app-runtime` too, if it changed
-- [ ] Outside the monorepo, scaffold every template from **packed tarballs** and build it. Its
-      `AGENTS.md` names the `llms.txt` URL
-- [ ] CI is green on the pull request, and it is merged into `development`
+- [x] **First, fix what the review of #32 found** (2026-11-21). Each finding was answered on
+      the pull request.
+      - `create-cytoscape-app` ran `spawnSync(pm, ['install'])`, which cannot start the
+        `.cmd` shims of npm or pnpm on Windows. The project was written, then the install
+        failed.
+        - **Fix:** `installCommand(pm, platform)` runs `<pm> install` through the shell as
+          one string on Windows, and directly elsewhere.
+        - **Test:** `test/install.test.ts` covers both shapes, and runs a real install in a
+          directory with a space. The Windows CI job now runs that file.
+      - `zipForAppStore` packaged in `closeBundle` even after a failed build. Reproduced: a
+        build that failed at 1.0.1 wrote `template-1.0.1.zip` holding the 1.0.0 output.
+        - **Fix:** it packages only a run whose `writeBundle` fired, and for which no
+          `buildEnd`, `renderError` or `closeBundle` reported an error.
+        - **Review of #35:** a later plugin's `writeBundle` could still fail unseen, since
+          the bundler then calls `closeBundle` with no error. This plugin's `writeBundle`
+          now runs at `order: 'post'`. Still unseen: a plugin listed after it whose
+          `writeBundle` is also `order: 'post'`.
+        - **Test:** a regression case for each signal, and for watch mode. A real Vite
+          build with a failing plugin after the packager: no archive, then one on the next
+          build.
+        - **Checked:** the same reproduction now writes no archive, and says so.
+        - **Release:** this changes `app-runtime`, so the version bump below includes it.
+      - The generated smoke test, and the four apps' tests, took `root` from
+        `new URL('..', import.meta.url).pathname`, which broke on a path with a space and
+        on Windows.
+        - **Fix:** they use `fileURLToPath`.
+        - **Checked:** a project scaffolded from packed tarballs under a path with a space
+          passes `npm test`. With `.pathname` it fails on `%20`.
+        - **CI:** the scaffold job now works under such a path, and the Windows job runs
+          `project-template`'s smoke test.
+      - **Merged into `development`:**
+        [#35](https://github.com/cytoscape/cytoscape-web-app-examples/pull/35), merge commit
+        `d019950` (2026-11-22), a merge and not a squash. CI on `development` passed
+        ([45007258581](https://github.com/cytoscape/cytoscape-web-app-examples/actions/runs/45007258581)).
+        Codex found nothing in #35; Copilot did not review it (no quota left).
+- [x] `AGENTS_PLACEHOLDER` in `scripts/sync-templates.mjs`: one section naming the `llms.txt`
+      URL. Regenerate the templates (2026-11-22). The section, "Recipes", comes after "What
+      this is". It gives the URL, says what the index holds and to read "Using a recipe"
+      first, and says to compare the api-types version in its header with the project's
+      pin. It names no version itself, so it cannot go stale. A new case in
+      `test/scaffold.test.ts` checks that every template's `AGENTS.md` names the URL
+- [x] `API_TYPES_VERSION` equals the version in `verified.json`. If beta.6 was published in
+      the meantime, its own pull request and a refreshed record come first (design D-15).
+      Both are `1.0.0-beta.5`. On 2026-11-22 npm's `latest` was still beta.5, and no beta.6
+      was published
+- [x] Bump the `create-cytoscape-app` version. The release workflow skips a version already on
+      npm. Bump `@cytoscape-web/app-runtime` too, if it changed (2026-11-22, approved by the
+      maintainer). Both changed: compared with the published tarballs, the scaffolder has the
+      Windows install fix, the generated smoke test and the `non-react` template's
+      `network:loaded` fix (`f5f03dd`), and the runtime has the archive fix.
+      `create-cytoscape-app` 0.4.2 → **0.4.3** and `@cytoscape-web/app-runtime` 0.4.0 →
+      **0.4.1**, with the two workspace entries in `package-lock.json`. `SDK_VERSION` stays
+      `^0.4.0`: it admits 0.4.1, and a patch release reaches new projects without a
+      scaffolder change
+- [x] Outside the monorepo, scaffold every template from **packed tarballs** and build it. Its
+      `AGENTS.md` names the `llms.txt` URL (2026-11-22, with npm, as CI's scaffold job does,
+      under a path with a space). All five templates, from `create-cytoscape-app-0.4.3.tgz`
+      with the runtime from `cytoscape-web-app-runtime-0.4.1.tgz`: each `AGENTS.md` names
+      the URL, each pins api-types `1.0.0-beta.5`, the version in `verified.json`, and
+      `cyweb-app --version` is 0.4.1. Build, `cyweb-app verify`, typecheck, `npm test` (3
+      passed) and `build:zip` all pass, and each archive's `generator` is
+      `@cytoscape-web/app-runtime@0.4.1`. The CI job repeats this with pnpm
+- [x] CI is green on the pull request, and it is merged into `development`
+      ([#36](https://github.com/cytoscape/cytoscape-web-app-examples/pull/36), merge commit
+      `2785047` (2026-11-23), a merge and not a squash). CI passed on the pull request
+      ([45120699091](https://github.com/cytoscape/cytoscape-web-app-examples/actions/runs/45120699091))
+      and on `development`
+      ([45134563380](https://github.com/cytoscape/cytoscape-web-app-examples/actions/runs/45134563380)).
+      CodeRabbit and Codex found nothing; Copilot did not review it (no quota left)
 
 ### Step 3 — Publish the scaffolder
 
-- [ ] Run the release-packages workflow, and confirm that `create-cytoscape-app` was
-      **published, not skipped**
+- [x] Run the release-packages workflow, and confirm that `create-cytoscape-app` was
+      **published, not skipped** (2026-11-23, from `development` at `2785047`, the merge of
+      [#36](https://github.com/cytoscape/cytoscape-web-app-examples/pull/36)). A dry run first
+      ([45140636870](https://github.com/cytoscape/cytoscape-web-app-examples/actions/runs/45140636870)):
+      both versions were "not on the registry, will publish", with the tarballs tested in
+      Step 2. Then the release
+      ([45148467599](https://github.com/cytoscape/cytoscape-web-app-examples/actions/runs/45148467599)),
+      each run approved for the `release` environment by the maintainer:
+      `@cytoscape-web/app-runtime@0.4.1` and `create-cytoscape-app@0.4.3` were **published**
+      under `latest`, with provenance. The read-back found `latest` moved for both after about
+      two minutes, and the smoke step built and packaged a project through the dist-tag, with
+      `generator` `@cytoscape-web/app-runtime@0.4.1`
 
 ### Step 4 — Check what was published
 
-- [ ] Outside the monorepo, scaffold with the released `create-cytoscape-app@<version>` and
+- [x] Outside the monorepo, scaffold with the released `create-cytoscape-app@<version>` and
       build. The project pins the version in `verified.json`, and its `AGENTS.md` URL resolves
-- [ ] The README's "Building with an AI assistant" section names the scaffolded `AGENTS.md`
-- [ ] Run the agent acceptance test below
+      (2026-11-23). All five templates, with `npm create cytoscape-app@0.4.3`, under a path
+      with a space, and everything from the registry. `^0.4.0` resolved
+      `@cytoscape-web/app-runtime@0.4.1`. Each project pins api-types `1.0.0-beta.5`, and
+      installs it, as in `verified.json` and in the `llms.txt` header. Each `AGENTS.md` URL
+      answers 200. Build, `cyweb-app verify`, typecheck, `npm test` (3 passed) and
+      `build:zip` pass, with `generator` `@cytoscape-web/app-runtime@0.4.1`. This meets
+      design criterion 9
+- [x] The README's "Building with an AI assistant" section names the scaffolded `AGENTS.md`
+      (2026-11-23). A new paragraph says that a project made with `npm create cytoscape-app`
+      names `llms.txt` in its `AGENTS.md`, that this arrived in 0.4.3, and what to do in a
+      project made earlier. The README is outside `cookbook/` and `guides/`, so the
+      `docs/llms*.txt` pin stays `591d91c`
+- [x] Run the agent acceptance test below (2026-11-23 and 2026-12-14). Both tasks found
+      their recipe through `llms.txt`, typechecked the first time and used no invented API.
+      Both runs also hit the generated smoke test's fixed resource count; Step 5 fixes it
 
 ### Agent acceptance test (criterion 10)
 
@@ -821,8 +938,58 @@ agent, the model and the date with each run.
 
 | Task | Prompt | Found the recipe via `llms.txt` | Typechecked first time | No invented API | Notes |
 |---|---|---|---|---|---|
-| ★ add nodes | "Add three nodes A, B and C to the current network and connect them in a chain." | | | | |
-| ★ color nodes | "Color the nodes of the current network from blue to red by their `score` column." | | | | |
+| ★ add nodes | "Add three nodes A, B and C to the current network and connect them in a chain." | ✅ `AGENTS.md` → `llms.txt` → "Using a recipe" → `add-nodes-to-network.ts` | ✅ | ✅ | Claude Code 2.1.292, headless (`claude -p`), `claude-opus-5-5`, 2026-11-23, `panel` from `create-cytoscape-app@0.4.3`. Copied the recipe unchanged and called it from an `apps-menu` item. 13 turns. `npm test` then failed on the smoke test's resource count, which the session could not run (its allowlist lacked `npm test`; the harness's mistake) |
+| ★ color nodes | "Color the nodes of the current network from blue to red by their `score` column." | ✅ `AGENTS.md` → `llms.txt` → "Using a recipe" → `color-nodes-by-numeric-column.ts`, found by its alias | ✅ | ✅ | Claude Code 2.1.347, headless (`claude -p`), `claude-opus-5-5`, 2026-12-14, `panel` from `create-cytoscape-app@0.4.3`. Copied the recipe unchanged, called it from an `apps-menu` item and showed a failure in a dialog. Typecheck, `npm test`, build and `cyweb-app verify` passed on the first run, but only because it raised the smoke test's resource count from 1 to 2 itself. 21 turns |
+
+The recipe each session copied is identical to the one in `cookbook/`, and every call in its
+wiring is declared in the installed api-types.
+
+### Step 5 — Fix the generated smoke test (`create-cytoscape-app@0.4.4`)
+
+Both acceptance runs added one `apps-menu` item, and both hit the same assertion: the
+generated `test/appConfig.test.ts` fixed the number of resources (`toHaveLength(1)` for
+`panel`). Every project that adds a panel or a menu item would start with a red `npm test`.
+
+- [x] The smoke test no longer counts resources (2026-12-14). It is the same for every
+      template. It still checks each slot is one the host renders. It also checks that no two
+      resources share a slot and an id. The host keeps one resource per slot and id
+      (`AppResourceStore.upsertResource` at `v1.1.1`), so the second would silently replace the
+      first. A failure names the repeated pair, for example `apps-menu/AddedInCi`
+- [x] CI's scaffold job adds one `apps-menu` item to every React template and expects
+      `npm test` to pass, then adds the same one again and expects it to fail. `non-react`
+      declares no resources and is skipped
+- [x] Bump `create-cytoscape-app` 0.4.3 → **0.4.4**, with its `package-lock.json` entry
+      (approved by the maintainer). `@cytoscape-web/app-runtime` did not change and stays 0.4.1
+- [x] Outside the monorepo, scaffold every template from packed tarballs, under a path with a
+      space (2026-12-14). All five: build, `cyweb-app verify`, typecheck, `npm test` (3
+      passed) and `build:zip` pass. In the four React templates, one added item passes
+      `npm test` and typecheck, and a repeated one fails `npm test`
+- [x] CI is green on the pull request, and it is merged into `development`
+      ([#39](https://github.com/cytoscape/cytoscape-web-app-examples/pull/39), merge commit
+      `d9c7491` (2026-12-15), a merge and not a squash). CI passed on the pull request
+      ([49483664854](https://github.com/cytoscape/cytoscape-web-app-examples/actions/runs/49483664854)),
+      where the new step ran in both scaffold jobs, and on `development`
+      ([49484484174](https://github.com/cytoscape/cytoscape-web-app-examples/actions/runs/49484484174)).
+      Copilot recommended approval and Codex found nothing; CodeRabbit had not finished
+- [x] Release `create-cytoscape-app@0.4.4`: dry run, then publish, with the runs recorded
+      (2026-12-15, from `development` at `d9c7491`). The dry run
+      ([49485071519](https://github.com/cytoscape/cytoscape-web-app-examples/actions/runs/49485071519))
+      found 0.4.4 "not on the registry, will publish" and `@cytoscape-web/app-runtime@0.4.1`
+      "already published, will skip", with 58 and 49 files, as published before. Then the
+      release
+      ([49485676133](https://github.com/cytoscape/cytoscape-web-app-examples/actions/runs/49485676133)),
+      each run approved for the `release` environment by the maintainer:
+      `create-cytoscape-app@0.4.4` was **published** under `latest`, with provenance. The
+      read-back found `latest` moved, and the smoke step built and packaged a project through
+      the dist-tag, with `generator` `@cytoscape-web/app-runtime@0.4.1`
+- [x] Scaffold with the released 0.4.4 from the registry, and add a menu item: `npm test`
+      passes (2026-12-15). All five templates, with `npm create cytoscape-app@0.4.4`, under a
+      path with a space, and everything from the registry. `^0.4.0` resolved
+      `@cytoscape-web/app-runtime@0.4.1`, each project pins and installs api-types
+      `1.0.0-beta.5`, and each `AGENTS.md` URL answers 200. Build, `cyweb-app verify`,
+      typecheck, `npm test` (3 passed) and `build:zip` pass. In the four React templates, one
+      added `apps-menu` item passes typecheck and `npm test`, and the same item again fails
+      it, naming `apps-menu/AddedByHand`
 
 ---
 
@@ -888,36 +1055,59 @@ Copy the record here each time it is refreshed.
 
 ## Final Verification
 
+Checked on 2026-12-15, at `bdbc722` (the merge of #40). What could run on a workstation was
+run again; the rest cites the phase where it was seen, and CI on `development`
+([49653876862](https://github.com/cytoscape/cytoscape-web-app-examples/actions/runs/49653876862)),
+where all nine jobs passed.
+
 ### Build & test
 
-- [ ] `npm run typecheck` passes, including `tsc -p cookbook`
-- [ ] `npm test` passes
-- [ ] `node scripts/cookbook-index.mjs --check` passes
-- [ ] The runner passes every case, and `--selftest` fails
-- [ ] `npm run manifest:validate`, `npm run check:imports` and `npm run verify:federation`
-      are unchanged
+- [x] `npm run typecheck` passes, including `tsc -p cookbook` (and `cookbook/runner/app`)
+- [x] `npm test` passes. Locally, `app-runtime`'s `manifestCommand.test.ts` fails six `--out`
+      cases on macOS's default `TMPDIR` (a known non-issue, below); with `TMPDIR` on a real
+      path all 421 pass. Every other workspace passes, and CI's `Test` job passes
+- [x] `node scripts/cookbook-index.mjs --check` passes: 25 recipes, the index, the record and
+      `docs/llms*.txt` are current
+- [x] The runner passes every case, and `--selftest` fails. Not re-run on 2026-12-15: nothing
+      under `recipes/`, `wiring/`, `runner/` or `cookbook/tsconfig.json` changed since
+      `591d91c` (2026-11-17), and `--check` confirms the record's digest
+      (`e0e5c1f2…`) matches the sources. That record is the runs of 2026-11-18 (Phase 3): 27
+      cases on 1.1.0 and on 1.1.1, with `--selftest` failing as it must
+- [x] `npm run manifest:validate`, `npm run check:imports` and `npm run verify:federation`
+      are unchanged: all pass after `npm run build` (28, 18, 28 and 28 federation checks)
 
 ### Contract (design §7)
 
-- [ ] 1 — Compiles with `skipLibCheck: false`; the resolved api-types version equals
-      `verified.json`
-- [ ] 2 — Every generator rejection has been seen failing
-- [ ] 3 — `--check` fails when an index-affecting field changes without regeneration
-- [ ] 4 — On `push` and `pull_request`, CI regenerates `docs/llms*.txt` for the pinned commit
-      from full history and finds them equal to the committed files
-- [ ] 5 — Every recipe has a passing real-host case, including the duplicate tab id and
-      disable cases
-- [ ] 6 — The runner waits for readiness, the active app and the boot report, serves an
-      empty app catalog and checks that it did, and cleans up in `finally`
-- [ ] 5 and 7 (hosts) — Every case passed on 1.1.0 and on 1.1.1. The record has both
-      entries, matched by tag commit and made from the same digest, and a run against
-      another commit wrote no entry
-- [ ] 7 — Changing anything under `recipes/`, `wiring/` or `runner/` without re-running the
-      runner fails CI; the generator refuses to write `docs/llms*.txt` from it
-- [ ] 8 — The Pages files were live before the scaffolder that points at them was published;
-      the scaffolder's version was bumped
-- [ ] 9 — A project scaffolded outside the monorepo pins the verified version and builds
-- [ ] 10 — The agent acceptance test is recorded above
+- [x] 1 — Compiles with `skipLibCheck: false`; the resolved api-types version equals
+      `verified.json`. `cookbook/tsconfig.json` sets it (Phase 1), the typecheck passes, and
+      `--check` compares the resolved version, `1.0.0-beta.5` from the registry
+- [x] 2 — Every generator rejection has been seen failing. `cookbook-index.mjs --selftest`
+      passes 31 fixtures, each rejected for the reason it names (re-run on 2026-12-15), and
+      CI runs it before `--check`
+- [x] 3 — `--check` fails when an index-affecting field changes without regeneration (seen
+      failing in Phase 2)
+- [x] 4 — On `push` and `pull_request`, CI regenerates `docs/llms*.txt` for the pinned commit
+      from full history and finds them equal to the committed files. The `Cookbook` job
+      checks out with `fetch-depth: 0` on both events, and on a pull request also checks that
+      the merge keeps the pin
+- [x] 5 — Every recipe has a passing real-host case, including the duplicate tab id and
+      disable cases (`behavior/duplicate-tab-id`, `behavior/disable`; Phase 3)
+- [x] 6 — The runner waits for readiness, the active app and the boot report, serves an
+      empty app catalog and checks that it did, and cleans up in `finally` (Phases 1 and 3,
+      each failure mode seen failing)
+- [x] 5 and 7 (hosts) — Every case passed on 1.1.0 and on 1.1.1. The record has both
+      entries, matched by tag commit (`6619411b`, `c3118c51`) and made from the same digest,
+      and a run against another commit wrote no entry (seen failing, Phase 1)
+- [x] 7 — Changing anything under `recipes/`, `wiring/` or `runner/` without re-running the
+      runner fails CI; the generator refuses to write `docs/llms*.txt` from it (seen failing
+      in Phase 2, with scratch commits)
+- [x] 8 — The Pages files were live before the scaffolder that points at them was published;
+      the scaffolder's version was bumped. Pages served `llms.txt` from 2026-11-21 (Step 1);
+      `create-cytoscape-app@0.4.3`, the first to name it, was published on 2026-11-23, and
+      0.4.4 on 2026-12-15
+- [x] 9 — A project scaffolded outside the monorepo pins the verified version and builds
+      (Step 4 with 0.4.3, Step 5 with 0.4.4: all five templates, from the registry)
+- [x] 10 — The agent acceptance test is recorded above (both tasks passed)
 - [x] 11 — The Phase 0 corrections and the follow-up landed before the README linked the
       cookbook
 

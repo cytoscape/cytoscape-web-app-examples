@@ -8,6 +8,7 @@
 import { existsSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync, mkdirSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
 import { describe, expect, it } from 'vitest'
 
@@ -120,7 +121,7 @@ describe('validateSpec', () => {
 })
 
 describe('scaffold', () => {
-  const templatesRoot = new URL('../templates', import.meta.url).pathname
+  const templatesRoot = fileURLToPath(new URL('../templates', import.meta.url))
 
   it.each(TEMPLATES)('writes a complete %s project', (template) => {
     const s = spec({ template })
@@ -134,6 +135,16 @@ describe('scaffold', () => {
     expect(files).toContain('.gitignore')
     expect(files.some((f) => f.startsWith('src/index.'))).toBe(true)
     expect(files.some((f) => f.startsWith('test/'))).toBe(true)
+  })
+
+  it.each(TEMPLATES)("points the %s project's agent at the cookbook", (template) => {
+    // The project has no checkout of the examples, so this URL is the only way
+    // its agent finds the recipes (cookbook design §4.7).
+    const s = spec({ template })
+    scaffold(s, templatesRoot)
+    expect(readFileSync(join(s.targetDir, 'AGENTS.md'), 'utf8')).toContain(
+      'https://cytoscape.org/cytoscape-web-app-examples/llms.txt',
+    )
   })
 
   it('leaves no TODO marker behind', () => {
@@ -259,7 +270,7 @@ describe('SDK_VERSION', () => {
 })
 
 describe('build:zip', () => {
-  const templatesRoot = new URL('../templates', import.meta.url).pathname
+  const templatesRoot = fileURLToPath(new URL('../templates', import.meta.url))
   const generated = (): any => {
     const s = spec()
     scaffold(s, templatesRoot)
