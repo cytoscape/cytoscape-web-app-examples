@@ -16,8 +16,9 @@
 > made with the released scaffolder passes every check, and the README names its
 > `AGENTS.md`. The agent acceptance test passed both tasks (2026-11-23 and 2026-12-14). It
 > also found that the generated smoke test fixed the number of resources, so the first menu
-> item an agent added failed `npm test`. Step 5 fixes that in `create-cytoscape-app@0.4.4`.
-> Next: release 0.4.4.** The design is at revision 9:
+> item an agent added failed `npm test`. Step 5 fixed that in `create-cytoscape-app@0.4.4`
+> (#39), published under `latest` on 2026-12-15 and checked from the registry. Next: the
+> Final Verification below, then a merge into `main`.** The design is at revision 9:
 > three reviews, a catalog of 25 recipes with a backlog, a plan for the published beta.5,
 > `llms.txt` committed into `docs/`, a review after a pause, the reviews of #27 and #28,
 > and Phase 3 as built. Work happens on the `cookbook` branch of this repository, which
@@ -813,7 +814,7 @@ _Design: §4.9, §5_
 
 ---
 
-## Phase 5: Point the scaffolder at the cookbook 🔄 **STARTED (2026-11-20)** — Steps 1–4 done (2026-12-14)
+## Phase 5: Point the scaffolder at the cookbook 🔄 **STARTED (2026-11-20)** — Steps 1–5 done (2026-12-15)
 
 _Design: §4.7, §4.8, §7_
 
@@ -970,10 +971,32 @@ generated `test/appConfig.test.ts` fixed the number of resources (`toHaveLength(
       space (2026-12-14). All five: build, `cyweb-app verify`, typecheck, `npm test` (3
       passed) and `build:zip` pass. In the four React templates, one added item passes
       `npm test` and typecheck, and a repeated one fails `npm test`
-- [ ] CI is green on the pull request, and it is merged into `development`
-- [ ] Release `create-cytoscape-app@0.4.4`: dry run, then publish, with the runs recorded
-- [ ] Scaffold with the released 0.4.4 from the registry, and add a menu item: `npm test`
-      passes
+- [x] CI is green on the pull request, and it is merged into `development`
+      ([#39](https://github.com/cytoscape/cytoscape-web-app-examples/pull/39), merge commit
+      `d9c7491` (2026-12-15), a merge and not a squash). CI passed on the pull request
+      ([49483664854](https://github.com/cytoscape/cytoscape-web-app-examples/actions/runs/49483664854)),
+      where the new step ran in both scaffold jobs, and on `development`
+      ([49484484174](https://github.com/cytoscape/cytoscape-web-app-examples/actions/runs/49484484174)).
+      Copilot recommended approval and Codex found nothing; CodeRabbit had not finished
+- [x] Release `create-cytoscape-app@0.4.4`: dry run, then publish, with the runs recorded
+      (2026-12-15, from `development` at `d9c7491`). The dry run
+      ([49485071519](https://github.com/cytoscape/cytoscape-web-app-examples/actions/runs/49485071519))
+      found 0.4.4 "not on the registry, will publish" and `@cytoscape-web/app-runtime@0.4.1`
+      "already published, will skip", with 58 and 49 files, as published before. Then the
+      release
+      ([49485676133](https://github.com/cytoscape/cytoscape-web-app-examples/actions/runs/49485676133)),
+      each run approved for the `release` environment by the maintainer:
+      `create-cytoscape-app@0.4.4` was **published** under `latest`, with provenance. The
+      read-back found `latest` moved, and the smoke step built and packaged a project through
+      the dist-tag, with `generator` `@cytoscape-web/app-runtime@0.4.1`
+- [x] Scaffold with the released 0.4.4 from the registry, and add a menu item: `npm test`
+      passes (2026-12-15). All five templates, with `npm create cytoscape-app@0.4.4`, under a
+      path with a space, and everything from the registry. `^0.4.0` resolved
+      `@cytoscape-web/app-runtime@0.4.1`, each project pins and installs api-types
+      `1.0.0-beta.5`, and each `AGENTS.md` URL answers 200. Build, `cyweb-app verify`,
+      typecheck, `npm test` (3 passed) and `build:zip` pass. In the four React templates, one
+      added `apps-menu` item passes typecheck and `npm test`, and the same item again fails
+      it, naming `apps-menu/AddedByHand`
 
 ---
 
