@@ -14,7 +14,10 @@
 > versions are bumped to `create-cytoscape-app@0.4.3` and `@cytoscape-web/app-runtime@0.4.1`
 > (#36). Step 3 is done (2026-11-23): both are published under `latest`. In Step 4, a project
 > made with the released scaffolder passes every check, and the README names its
-> `AGENTS.md`. Next: the agent acceptance test.** The design is at revision 9:
+> `AGENTS.md`. The agent acceptance test passed both tasks (2026-11-23 and 2026-12-14). It
+> also found that the generated smoke test fixed the number of resources, so the first menu
+> item an agent added failed `npm test`. Step 5 fixes that in `create-cytoscape-app@0.4.4`.
+> Next: release 0.4.4.** The design is at revision 9:
 > three reviews, a catalog of 25 recipes with a backlog, a plan for the published beta.5,
 > `llms.txt` committed into `docs/`, a review after a pause, the reviews of #27 and #28,
 > and Phase 3 as built. Work happens on the `cookbook` branch of this repository, which
@@ -810,7 +813,7 @@ _Design: §4.9, §5_
 
 ---
 
-## Phase 5: Point the scaffolder at the cookbook 🔄 **STARTED (2026-11-20)** — Step 1 done (2026-11-21)
+## Phase 5: Point the scaffolder at the cookbook 🔄 **STARTED (2026-11-20)** — Steps 1–4 done (2026-12-14)
 
 _Design: §4.7, §4.8, §7_
 
@@ -930,7 +933,9 @@ the pointer.
       names `llms.txt` in its `AGENTS.md`, that this arrived in 0.4.3, and what to do in a
       project made earlier. The README is outside `cookbook/` and `guides/`, so the
       `docs/llms*.txt` pin stays `591d91c`
-- [ ] Run the agent acceptance test below
+- [x] Run the agent acceptance test below (2026-11-23 and 2026-12-14). Both tasks found
+      their recipe through `llms.txt`, typechecked the first time and used no invented API.
+      Both runs also hit the generated smoke test's fixed resource count; Step 5 fixes it
 
 ### Agent acceptance test (criterion 10)
 
@@ -939,8 +944,36 @@ agent, the model and the date with each run.
 
 | Task | Prompt | Found the recipe via `llms.txt` | Typechecked first time | No invented API | Notes |
 |---|---|---|---|---|---|
-| ★ add nodes | "Add three nodes A, B and C to the current network and connect them in a chain." | | | | |
-| ★ color nodes | "Color the nodes of the current network from blue to red by their `score` column." | | | | |
+| ★ add nodes | "Add three nodes A, B and C to the current network and connect them in a chain." | ✅ `AGENTS.md` → `llms.txt` → "Using a recipe" → `add-nodes-to-network.ts` | ✅ | ✅ | Claude Code 2.1.292, headless (`claude -p`), `claude-opus-5-5`, 2026-11-23, `panel` from `create-cytoscape-app@0.4.3`. Copied the recipe unchanged and called it from an `apps-menu` item. 13 turns. `npm test` then failed on the smoke test's resource count, which the session could not run (its allowlist lacked `npm test`; the harness's mistake) |
+| ★ color nodes | "Color the nodes of the current network from blue to red by their `score` column." | ✅ `AGENTS.md` → `llms.txt` → "Using a recipe" → `color-nodes-by-numeric-column.ts`, found by its alias | ✅ | ✅ | Claude Code 2.1.347, headless (`claude -p`), `claude-opus-5-5`, 2026-12-14, `panel` from `create-cytoscape-app@0.4.3`. Copied the recipe unchanged, called it from an `apps-menu` item and showed a failure in a dialog. Typecheck, `npm test`, build and `cyweb-app verify` passed on the first run, but only because it raised the smoke test's resource count from 1 to 2 itself. 21 turns |
+
+The recipe each session copied is identical to the one in `cookbook/`, and every call in its
+wiring is declared in the installed api-types.
+
+### Step 5 — Fix the generated smoke test (`create-cytoscape-app@0.4.4`)
+
+Both acceptance runs added one `apps-menu` item, and both hit the same assertion: the
+generated `test/appConfig.test.ts` fixed the number of resources (`toHaveLength(1)` for
+`panel`). Every project that adds a panel or a menu item would start with a red `npm test`.
+
+- [x] The smoke test no longer counts resources (2026-12-14). It is the same for every
+      template. It still checks each slot is one the host renders. It also checks that no two
+      resources share a slot and an id. The host keeps one resource per slot and id
+      (`AppResourceStore.upsertResource` at `v1.1.1`), so the second would silently replace the
+      first. A failure names the repeated pair, for example `apps-menu/AddedInCi`
+- [x] CI's scaffold job adds one `apps-menu` item to every React template and expects
+      `npm test` to pass, then adds the same one again and expects it to fail. `non-react`
+      declares no resources and is skipped
+- [x] Bump `create-cytoscape-app` 0.4.3 → **0.4.4**, with its `package-lock.json` entry
+      (approved by the maintainer). `@cytoscape-web/app-runtime` did not change and stays 0.4.1
+- [x] Outside the monorepo, scaffold every template from packed tarballs, under a path with a
+      space (2026-12-14). All five: build, `cyweb-app verify`, typecheck, `npm test` (3
+      passed) and `build:zip` pass. In the four React templates, one added item passes
+      `npm test` and typecheck, and a repeated one fails `npm test`
+- [ ] CI is green on the pull request, and it is merged into `development`
+- [ ] Release `create-cytoscape-app@0.4.4`: dry run, then publish, with the runs recorded
+- [ ] Scaffold with the released 0.4.4 from the registry, and add a menu item: `npm test`
+      passes
 
 ---
 

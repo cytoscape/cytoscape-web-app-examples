@@ -135,13 +135,13 @@ ${mountBody}
 `
 }
 
-// ── The smoke test, per variant ─────────────────────────────────────────────
+// ── The smoke test, the same for every variant ──────────────────────────────
 // No literals: it asserts the app agrees with its own package.json rather than
 // with values copied into the test, so renaming the app cannot make it fail.
+// Nor a resource count, which the first panel or menu item an agent or a
+// developer adds would break (found in the cookbook's agent acceptance test).
 
-const smokeTest = (
-  resourceCount,
-) => `// Smoke test: this app still exports a CyApp the host can load.
+const SMOKE_TEST = `// Smoke test: this app still exports a CyApp the host can load.
 //
 // It reaches the config through src/index.ts — the exact module the host loads
 // as \`./AppConfig\` — so a broken re-export fails here rather than in a browser.
@@ -169,15 +169,20 @@ describe('app config', () => {
     expect(app.version).toBe(meta.version)
   })
 
-  it('declares ${resourceCount} resource(s) the host can render', async () => {
+  it('declares only resources the host can render', async () => {
+    // No count: adding a panel or a menu item must not fail this test.
     const { default: app } = await import('../src/index')
-    const slots = (app.resources ?? []).map((r) => r.slot)
+    const resources = app.resources ?? []
 
-    expect(slots).toHaveLength(${resourceCount})
     // Any other slot is dropped with an "Unsupported slot" log line.
-    for (const slot of slots) {
+    for (const { slot } of resources) {
       expect(['right-panel', 'apps-menu']).toContain(slot)
     }
+    // Ids are unique per slot. The host keeps one resource per slot and id,
+    // so a second one with the same pair silently replaces the first.
+    const keys = resources.map((r) => \`\${r.slot}/\${r.id}\`)
+    const repeated = keys.filter((key, i) => keys.indexOf(key) !== i)
+    expect(repeated).toEqual([])
   })
 
   it('gives the same identity to the dev install manifest', async () => {
@@ -307,7 +312,7 @@ for (const [variant, spec] of Object.entries(VARIANTS)) {
 
   write(variant, 'src/index.ts', "export { MyApp as default } from './MyApp'\n")
   write(variant, 'src/MyApp.tsx', buildAppFile(spec))
-  write(variant, 'test/appConfig.test.ts', smokeTest(spec.resources.length))
+  write(variant, 'test/appConfig.test.ts', SMOKE_TEST)
   write(variant, 'AGENTS.md', AGENTS_PLACEHOLDER)
 
   for (const component of spec.components) {
@@ -351,7 +356,7 @@ write(
     ['NetworkStatisticsApp', 'MyApp'],
   ]),
 )
-write('non-react', 'test/appConfig.test.ts', smokeTest(0))
+write('non-react', 'test/appConfig.test.ts', SMOKE_TEST)
 write('non-react', 'AGENTS.md', AGENTS_PLACEHOLDER)
 
 console.log(
