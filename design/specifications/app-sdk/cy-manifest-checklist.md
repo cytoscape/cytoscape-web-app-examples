@@ -3,8 +3,13 @@
 > Track progress across Phase 0 and the seven implementation phases. Mark `[x]`
 > when complete. Run the per-phase verification before starting the next phase.
 >
-> **Status: NOT STARTED.** The design is settled through five rounds of review;
-> nothing below is implemented yet.
+> **Status: Phases 0–7 COMPLETE; Phase 8 COMPLETE except notifying the Store team on
+> #11.** `0.4.0` issued the stable v1 identity under `latest`; the current releases are
+> `@cytoscape-web/app-runtime@0.4.1` and `create-cytoscape-app@0.4.4`. Phase 0's decisions
+> were checked against the shipped code on 2026-12-15. Still open in this repository: the
+> Store-acceptance check in Phase 4's verification (owner: maintainer) and the #11 notice.
+> Gate 2 (Store adoption) is open; the Store is now in production at
+> `apps.cytoscape.org`.
 >
 > **Phases are strictly ordered, and the order is not cosmetic.** Phase 1's
 > package snapshot is what makes every later "one snapshot" guarantee
@@ -48,7 +53,7 @@ devDependencies or generated-project dependencies; the runtime package keeps
 
 ---
 
-## Phase 0: Freeze the contract, and record the baseline
+## Phase 0: Freeze the contract, and record the baseline ✅ **COMPLETE**
 
 _Design: §3.1, §3.2, §4.1, §4.2, §4.3, §6.3, §6.5_
 
@@ -86,29 +91,47 @@ been written into an earlier revision as "unbounded".
 
 ### Deliverables — decisions (write them down)
 
-- [ ] **Reserved-id list frozen** (§4.1) — `cyweb`, `__proto__`, `constructor`,
+- [x] **Reserved-id list frozen** (§4.1) — `cyweb`, `__proto__`, `constructor`,
       `prototype`, `__defineGetter__`, `__defineSetter__`, `hasOwnProperty`,
       `__lookupGetter__`, `__lookupSetter__`, `isPrototypeOf`,
-      `propertyIsEnumerable`, `toLocaleString`, `toString`, `valueOf`
-- [ ] **Version submission profile frozen** (§4.2) — canonical SemVer 2.0.0,
+      `propertyIsEnumerable`, `toLocaleString`, `toString`, `valueOf`. Checked
+      2026-12-15: these 14, in this order, are `reservedIds.values` in the shipped
+      `packages/app-runtime/schema/cy-manifest-v1.predicates.json`
+- [x] **Version submission profile frozen** (§4.2) — canonical SemVer 2.0.0,
       ≤ 128 ASCII, no `v` prefix, no leading zeroes, no build metadata, numeric
-      identifiers ≤ `Number.MAX_SAFE_INTEGER`
-  - [ ] Record the reproduction against the pinned reference so the bound is not
+      identifiers ≤ `Number.MAX_SAFE_INTEGER`. Checked 2026-12-15: the predicates'
+      `version` has `submissionPattern` (no `+…`), `maxCodePoints: 128`,
+      `buildMetadata: "rejected"` and `maxNumericIdentifier: 9007199254740991`
+  - [x] Record the reproduction against the pinned reference so the bound is not
         re-litigated: `9007199254740991.0.0` valid, `9007199254740992.0.0`
         invalid, and `1.0.0-99999999999999999999` vs
-        `1.0.0-100000000000000000000` comparing **equal**
-- [ ] **Field limits frozen** (§4.3), each labelled *proposed* or *current host
+        `1.0.0-100000000000000000000` comparing **equal**. Recorded in the
+        predicates' `version` comment, and re-run on 2026-12-15 against
+        `semver@7.8.5`: valid, invalid, and `compare(…) === 0`
+- [x] **Field limits frozen** (§4.3), each labelled *proposed* or *current host
       rule* — and the two corrections carried: the host id regex has **no**
-      length cap, and the current Store `App.name` column is **127**
-- [ ] **Extension allowlist closed by decision, not inventory** (§6.3) — `.js`,
+      length cap, and the current Store `App.name` column is **127**. Checked
+      2026-12-15: §4.3's table labels every row and carries both corrections, and
+      the predicates' `limits` and `id.maxCodePoints` (64) match it
+- [x] **Extension allowlist closed by decision, not inventory** (§6.3) — `.js`,
       `.css`, `.json`, `.wasm`, `.woff2`, `.woff`, `.ttf`, `.otf`, `.png`,
       `.jpg`, `.jpeg`, `.webp`, `.gif`, `.avif`, `.svg`. Tabular and CX/CX2 data
-      denied in v1
-- [ ] **Deny classes named normatively** (§6.3), including the **hashed** SSR
-      prefixes — an exact-name rule readmits them
-- [ ] **Preview pin style** — generated projects pin the **exact**
-      `0.4.0-next.N`; `^0.4.0` only after stable promotion (§6.5)
-- [ ] **Validator selected** — `ajv@^8` through `ajv/dist/2020` (§6.5)
+      denied in v1. Checked 2026-12-15: exactly these 15 in
+      `packages/app-runtime/src/vite/archiveMembers.ts`; any other extension is
+      fatal, so data files are denied
+- [x] **Deny classes named normatively** (§6.3), including the **hashed** SSR
+      prefixes — an exact-name rule readmits them. Checked 2026-12-15:
+      `archiveMembers.ts` runs its `DENY` list before the allowlist, with
+      `assets/ssrEntryLoader-`, `assets/module-runner-` and
+      `assets/virtual_mf-exposes-ssr` as prefixes
+- [x] **Preview pin style** — generated projects pin the **exact**
+      `0.4.0-next.N`; `^0.4.0` only after stable promotion (§6.5). Checked
+      2026-12-15: `SDK_VERSION` was `0.4.0-next.1` in the preview (`76f046e`) and is
+      `^0.4.0` since `0.4.0`; `scaffold.test.ts` enforces whichever rule the
+      runtime's version calls for
+- [x] **Validator selected** — `ajv@^8` through `ajv/dist/2020` (§6.5). Checked
+      2026-12-15: `ajv` `^8.17.1` in `packages/app-runtime`'s devDependencies, imported
+      as `ajv/dist/2020.js` in `test/cyManifest.test.ts`
 - [x] **Schema `$id` namespace decided** (§3.2) — the repository-controlled path
       `https://cytoscape.org/cytoscape-web-app-examples/schema/cy-manifest/v1/…`,
       which is what GitHub Pages actually serves. The shorter
@@ -532,7 +555,7 @@ _Design: §6.5_
 
 ---
 
-## Phase 7: Developer Preview release
+## Phase 7: Developer Preview release ✅ **COMPLETE**
 
 _Design: §9_
 
@@ -634,6 +657,10 @@ _Design: §8.2, §11.1–§11.11, §11.13–§11.14_
 **Issue #8 closes here.** "Verified" means the complete boundary, not "a manifest
 was parsed and a release row was created". A weaker, independently implementable
 state must not close it.
+
+The Store serves web apps in production at `apps.cytoscape.org`. How each item below
+is checked there, and what was observed on 2026-12-15, is in
+[cy-manifest-production-verification.md](cy-manifest-production-verification.md).
 
 - [ ] **[store]** `cy-manifest.id` is the canonical application id end to end; no
       production path derives an id from the display name; the reserved list is
