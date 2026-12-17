@@ -9,6 +9,36 @@
 - Verified on: Cytoscape Web 1.1.0 (`6619411b`) and Cytoscape Web 1.1.1 (`c3118c51`). Supported: 1.1.0 and later.
 - API types: `@cytoscape-web/api-types@1.0.0-beta.5`.
 
+**Starting a new app?** Scaffold it without prompts, then use the recipes
+below. In an app that exists already, skip this.
+
+```bash
+npm create cytoscape-app@latest my-app -- --yes --id myApp --template panel
+```
+
+- Keep the `--`. Without it, npm takes the flags for its own, and the app is
+  made with the defaults.
+- `--id` is a JavaScript identifier, such as `colorByScore`.
+- `--template` is the one closest to the request: `panel` (a right-side
+  panel), `menu` (an Apps menu item), `context-menu` (a right-click item on
+  nodes, and a panel), `full` (all three) or `non-react` (no UI).
+- Leave out `--port`: a free one is chosen.
+- Read the new app's `AGENTS.md` before writing code, and replace the
+  template's placeholder panel or menu item with what was asked for.
+
+Before handing the app over, run the checks in its directory, then start
+the dev server:
+
+```bash
+npm run typecheck && npm test && npm run build && npm run verify
+npm run dev
+```
+
+`npm run dev` keeps running. Give the user the install link it prints: it
+installs the app into a Cytoscape Web running on `localhost:5500`.
+https://web.cytoscape.org does not install apps from localhost. The full
+walkthrough is [getting-started.md](https://raw.githubusercontent.com/cytoscape/cytoscape-web-app-examples/591d91c01c29da1566070f20e4240dd50f05e48d/guides/getting-started.md).
+
 Read [Using a recipe](https://raw.githubusercontent.com/cytoscape/cytoscape-web-app-examples/591d91c01c29da1566070f20e4240dd50f05e48d/cookbook/USING-RECIPES.md) first: how to give a recipe `apis`, and what not to pass it.
 
 ## Recipes: data
