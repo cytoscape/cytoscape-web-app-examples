@@ -13,11 +13,13 @@
 below. In an app that exists already, skip this.
 
 ```bash
-npm create cytoscape-app@latest my-app -- --yes --id myApp --template panel
+npm create --yes cytoscape-app@latest my-app -- --yes --id myApp --template panel
 ```
 
-- Keep the `--`. Without it, npm takes the flags for its own, and the app is
-  made with the defaults.
+- The first `--yes` is npm's: it fetches `create-cytoscape-app` without
+  asking. The flags after `--` are the scaffolder's. Keep the `--`: without
+  it, npm takes those flags for its own, and the app is made with the
+  defaults.
 - `--id` is a JavaScript identifier, such as `colorByScore`.
 - `--template` is the one closest to the request: `panel` (a right-side
   panel), `menu` (an Apps menu item), `context-menu` (a right-click item on

@@ -534,8 +534,9 @@ check, so that CI and a developer run the same code.
   `WRITING-RECIPES.md` and the guides. The guides are linked, which is why a change to
   `guides/` moves the pin.
 - **Both files say how to start a new app**, in prose before the first section, where the
-  layout allows no heading: the non-interactive `npm create cytoscape-app` command (with the
-  `--` that keeps npm from taking its flags), the checks, and the install link `npm run dev`
+  layout allows no heading: the non-interactive `npm create cytoscape-app` command (npm's own
+  `--yes`, which skips npm's "Ok to proceed?" on a terminal, and the `--` that keeps npm from
+  taking the scaffolder's flags), the checks, and the install link `npm run dev`
   prints. A prompt then needs only the file's URL and what the app should do. The text lives
   in the generator, not under `cookbook/` or `guides/`, so changing it leaves the pin where it
   is. Added 2026-12-16, so that one prompt goes from an empty directory to an installed app.
