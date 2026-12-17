@@ -53,7 +53,9 @@ in a running Cytoscape Web 1.1.0 and 1.1.1. Start at
 
 An agent that reads from the web can start at
 [`llms.txt`](https://cytoscape.org/cytoscape-web-app-examples/llms.txt), an
-index of every recipe with a link to each one.
+index of every recipe with a link to each one. It also says how to scaffold a
+new app without prompts, which checks to run, and how to hand over the install
+link, so a prompt needs only its URL and what the app should do.
 [`llms-full.txt`](https://cytoscape.org/cytoscape-web-app-examples/llms-full.txt)
 puts the full text of "Using a recipe", the wiring files and every recipe in
 one file. Every link in both files points to the commit they were generated

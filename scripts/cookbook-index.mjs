@@ -905,10 +905,53 @@ const renderHeader = ({ pinned, record, hosts }) => [
   '',
 ]
 
+/**
+ * How an agent given only this file gets from nothing to an app the user can
+ * install, so that a prompt needs this file's URL and what the app should do.
+ * Before the first H2, where the llms.txt layout takes prose. The flags and
+ * scripts are create-cytoscape-app's; check them against its templates when
+ * they change.
+ */
+const renderStart = ({ pinned }) => [
+  '**Starting a new app?** Scaffold it without prompts, then use the recipes',
+  'below. In an app that exists already, skip this.',
+  '',
+  '```bash',
+  'npm create --yes cytoscape-app@latest my-app -- --yes --id myApp --template panel',
+  '```',
+  '',
+  "- The first `--yes` is npm's: it fetches `create-cytoscape-app` without",
+  '  asking. The flags after `--` are the scaffolder\'s. Keep the `--`: without',
+  '  it, npm takes those flags for its own, and the app is made with the',
+  '  defaults.',
+  '- `--id` is a JavaScript identifier, such as `colorByScore`.',
+  '- `--template` is the one closest to the request: `panel` (a right-side',
+  '  panel), `menu` (an Apps menu item), `context-menu` (a right-click item on',
+  '  nodes, and a panel), `full` (all three) or `non-react` (no UI).',
+  '- Leave out `--port`: a free one is chosen.',
+  "- Read the new app's `AGENTS.md` before writing code, and replace the",
+  "  template's placeholder panel or menu item with what was asked for.",
+  '',
+  'Before handing the app over, run the checks in its directory, then start',
+  'the dev server:',
+  '',
+  '```bash',
+  'npm run typecheck && npm test && npm run build && npm run verify',
+  'npm run dev',
+  '```',
+  '',
+  '`npm run dev` keeps running. Give the user the install link it prints: it',
+  'installs the app into a Cytoscape Web running on `localhost:5500`.',
+  'https://web.cytoscape.org does not install apps from localhost. The full',
+  `walkthrough is [getting-started.md](${rawUrl(pinned, 'guides/getting-started.md')}).`,
+  '',
+]
+
 const renderLlms = (sources) => {
   const { pinned, floor, wiring, recipes } = sources
   const lines = [
     ...renderHeader(sources),
+    ...renderStart(sources),
     'Read [Using a recipe](' +
       rawUrl(pinned, 'cookbook/USING-RECIPES.md') +
       ') first: how to give a recipe `apis`, and what not to pass it.',
@@ -966,7 +1009,7 @@ const renderLlmsFull = (sources) => {
       '',
     ]
   }
-  const lines = [...renderHeader(sources)]
+  const lines = [...renderHeader(sources), ...renderStart(sources)]
   lines.push(
     '---',
     '',
