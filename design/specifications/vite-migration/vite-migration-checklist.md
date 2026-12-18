@@ -584,11 +584,14 @@ pattern is replicated four times.
   - **No** import from `@module-federation/runtime` — its types reach `webpack`
   - `readHostEntry()` validates `name === 'cyweb'`, non-empty, absolute `http(s)`
   - Writes **both** `userOptions.remotes` and `options.remotes`
+  - Matches an exact `alias: 'cyweb'` or `name: 'cyweb'`
   - Throws on the sentinel with the pinned "missing or invalid" message
 - [x] `test/mfRuntimePlugin.test.ts` — **outside `src/`**, against a **real
       `ModuleFederation` instance**:
-  - First init (populated `userOptions.remotes`, empty `options.remotes`)
+  - First init with `name: 'cyweb'` (populated `userOptions.remotes`, empty `options.remotes`)
   - Re-init (populated `options.remotes`)
+  - Aliased host resolves the descriptor and throws when it is missing in production
+  - A different alias with a name ending in `__cyweb` keeps its original entry
   - Descriptor absent, dev build → entry untouched
   - Malformed descriptor, production build → parameterized: absent, `name`
     missing, `name` wrong, empty URL, relative URL, non-HTTP scheme
