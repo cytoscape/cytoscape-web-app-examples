@@ -140,20 +140,38 @@ ${mountBody}
 // with values copied into the test, so renaming the app cannot make it fail.
 // Nor a resource count, which the first panel or menu item an agent or a
 // developer adds would break (found in the cookbook's agent acceptance test).
+//
+// The slots are a list, copied from the published types. It once held two of
+// the five, and a correct app failed its own test. sharedContract.test.ts now
+// compares the two.
 
 const SMOKE_TEST = `// Smoke test: this app still exports a CyApp the host can load.
 //
 // It reaches the config through src/index.ts — the exact module the host loads
 // as \`./AppConfig\` — so a broken re-export fails here rather than in a browser.
 //
-// Note what it does NOT do: import a component. Anything that calls a cyweb/*
-// API cannot be imported outside a running host yet.
+// There is no host here. If src/index.ts, or a file it imports, imports a
+// cyweb/* hook, every test fails with "Cannot find package 'cyweb/...'". Load
+// the component that uses the hook with lazy(() => import(...)): the host takes
+// a lazy component for a panel and in a dialog.
 
 import { fileURLToPath } from 'node:url'
 
 import { describe, expect, it } from 'vitest'
 
 import { buildInstallManifest, readAppMeta } from '@cytoscape-web/app-runtime/vite'
+import type { ResourceSlot } from 'cyweb/ApiTypes'
+
+// Every slot in the api-types version this project pins. The host drops a
+// resource with any other slot, and only its log says so. When you move to
+// api-types with more slots, add them here.
+const SLOTS: ResourceSlot[] = [
+  'right-panel',
+  'apps-menu',
+  'layout-algorithm',
+  'search-bar',
+  'modal-launcher',
+]
 
 // fileURLToPath, not \`.pathname\`: that keeps escapes such as %20, and on
 // Windows a slash before the drive letter.
@@ -174,10 +192,7 @@ describe('app config', () => {
     const { default: app } = await import('../src/index')
     const resources = app.resources ?? []
 
-    // Any other slot is dropped with an "Unsupported slot" log line.
-    for (const { slot } of resources) {
-      expect(['right-panel', 'apps-menu']).toContain(slot)
-    }
+    for (const { slot } of resources) expect(SLOTS).toContain(slot)
     // Ids are unique per slot. The host keeps one resource per slot and id,
     // so a second one with the same pair silently replaces the first.
     const keys = resources.map((r) => \`\${r.slot}/\${r.id}\`)
@@ -204,12 +219,10 @@ describe('app config', () => {
 // It went into the template only once Pages served it (cookbook design §4.8).
 const COOKBOOK_LLMS_URL = 'https://cytoscape.org/cytoscape-web-app-examples/llms.txt'
 
-const AGENTS_PLACEHOLDER = `# AGENTS.md
+const AGENTS_MD = `# AGENTS.md
 
-Context for coding agents working in this app.
-
-> Placeholder. Replace the notes below with whatever your app actually needs;
-> everything here is true of any Cytoscape Web app.
+Context for coding agents working in this app. Everything below is true of any
+Cytoscape Web app; add what is particular to this one.
 
 ## What this is
 
@@ -227,11 +240,38 @@ ${COOKBOOK_LLMS_URL}
 It lists each recipe under the words people use for the task, and links its
 source. Each recipe compiles against the published API types and passed a case
 in a running Cytoscape Web. Read "Using a recipe", linked at the top, first.
-\`llms-full.txt\`, next to it, holds the same text in one file.
+The API reference and the developer guides are linked at the end.
+\`llms-full.txt\`, next to it, holds the full text of every recipe.
 
 The header of \`llms.txt\` names the \`@cytoscape-web/api-types\` version the recipes
 were checked against. If this project's \`package.json\` pins a different one,
 check each call against the installed types.
+
+## See it running
+
+The dev server keeps running and prints an install link. The user opens the link
+and confirms. If Cytoscape Web answers on \`http://localhost:5500\` (started with
+\`npm run dev\` in a checkout of https://github.com/cytoscape/cytoscape-web), the
+app installs into that one:
+
+\`\`\`bash
+npm run dev
+\`\`\`
+
+If not, use the shared development host. The user then needs no Cytoscape Web of
+their own:
+
+\`\`\`bash
+npx cross-env CYWEB_DEV_HOST=https://dev1.ndexbio.org/cytoscape npm run dev
+\`\`\`
+
+There, the browser asks whether dev1.ndexbio.org may "access other apps and
+services on this device". That is this dev server: tell the user to click
+**Allow**. After **Block**, the install fails with "Failed to fetch" until they
+reset the permission, from the icon at the left of the address bar.
+
+After a change, reload the host's page: there is no hot reload inside the host.
+https://web.cytoscape.org does not install an app from localhost.
 
 ## Trust boundary — say this out loud before you publish
 
@@ -259,7 +299,12 @@ someone to install YOURS asks the same of them.
   A panel is a component — use \`lazy(() => import(...))\` so it loads on demand.
   An \`apps-menu\` entry is plain data: \`label\` plus \`onClick(apis)\`, no
   component. The host renders the row itself and rejects a \`component\` there
-  with APP9; put any UI behind it in \`apis.dialog.open(...)\`.
+  with APP9; put any UI behind it in \`apis.dialog.open(...)\`. The other slots
+  are \`layout-algorithm\`, \`search-bar\` and \`modal-launcher\`.
+- **Load a component that uses a \`cyweb/*\` hook with \`lazy\`,** in a dialog as in
+  a panel. Those modules exist only in a running host, so with a plain import
+  \`npm test\` fails: "Cannot find package 'cyweb/...'". A dialog can also do
+  without the hook: pass it the \`apis\` that \`onClick\` received.
 - **\`unmount()\` cleans up only what you added manually** — event listeners,
   timers. Resources and context menu items are the host's to clean up.
 
@@ -270,6 +315,17 @@ npm run typecheck
 npm test
 npm run build && npx cyweb-app verify
 \`\`\`
+
+## Package it for the App Store
+
+\`npm run build:zip\` checks the build, and writes \`<id>-<version>.zip\` next to
+\`package.json\`. It names each publication field that \`package.json\` lacks, such
+as \`author\`, \`license\` and \`repository\`. Ask the user for them; do not make them
+up.
+
+Submitting is the user's step, because it takes their account. At
+https://apps.cytoscape.org/submit/select_platform they choose **Cytoscape Web -
+Bundle**, sign in with a Google account and upload the zip.
 `
 
 // ── Variants ───────────────────────────────────────────────────────────────
@@ -313,7 +369,7 @@ for (const [variant, spec] of Object.entries(VARIANTS)) {
   write(variant, 'src/index.ts', "export { MyApp as default } from './MyApp'\n")
   write(variant, 'src/MyApp.tsx', buildAppFile(spec))
   write(variant, 'test/appConfig.test.ts', SMOKE_TEST)
-  write(variant, 'AGENTS.md', AGENTS_PLACEHOLDER)
+  write(variant, 'AGENTS.md', AGENTS_MD)
 
   for (const component of spec.components) {
     write(
@@ -357,7 +413,7 @@ write(
   ]),
 )
 write('non-react', 'test/appConfig.test.ts', SMOKE_TEST)
-write('non-react', 'AGENTS.md', AGENTS_PLACEHOLDER)
+write('non-react', 'AGENTS.md', AGENTS_MD)
 
 console.log(
   `sync-templates: wrote ${Object.keys(VARIANTS).length + 1} templates to templates/`,

@@ -232,22 +232,31 @@ jobs:
 
             # The smoke test once fixed the number of resources, so the first
             # menu item a developer or their agent added turned `npm test` red
-            # (the cookbook's agent acceptance test). Add one: it still passes.
-            # Add the same one again, which the host would silently drop in
-            # favor of the second: now it fails.
+            # (the cookbook's agent acceptance test). It also once knew two of
+            # the host's five slots. Add one resource to each slot, all with
+            # one id, which is unique per slot: types and test still pass. Add
+            # them again, which the host would silently drop in favor of the
+            # second ones: now the test fails.
             if grep -q 'resources: \[' src/MyApp.tsx 2>/dev/null; then
               cp src/MyApp.tsx "$RUNNER_TEMP/MyApp.tsx.orig"
-              ADD_ITEM="
+              ADD_ITEMS="
                 const fs = require('fs')
                 const s = fs.readFileSync('src/MyApp.tsx', 'utf8')
-                const item = \"{ slot: 'apps-menu', id: 'AddedInCi', label: 'Added', onClick: () => {} },\"
-                fs.writeFileSync('src/MyApp.tsx', s.replace('resources: [', 'resources: [' + item))
+                const items = [
+                  \"{ slot: 'right-panel', id: 'AddedInCi', component: () => null },\",
+                  \"{ slot: 'apps-menu', id: 'AddedInCi', label: 'Added', onClick: () => {} },\",
+                  \"{ slot: 'layout-algorithm', id: 'AddedInCi', displayName: 'Added', run: () => ({}) },\",
+                  \"{ slot: 'search-bar', id: 'AddedInCi', name: 'Added', onSubmit: () => {} },\",
+                  \"{ slot: 'modal-launcher', id: 'AddedInCi', component: () => null },\",
+                ]
+                fs.writeFileSync('src/MyApp.tsx', s.replace('resources: [', 'resources: [' + items.join('')))
               "
-              node -e "$ADD_ITEM"
+              node -e "$ADD_ITEMS"
+              npm run typecheck
               npm test
-              node -e "$ADD_ITEM"
+              node -e "$ADD_ITEMS"
               if npm test >/dev/null 2>&1; then
-                echo "::error::the smoke test passed with two apps-menu resources named AddedInCi"
+                echo "::error::the smoke test passed with two resources named AddedInCi in one slot"
                 exit 1
               fi
               cp "$RUNNER_TEMP/MyApp.tsx.orig" src/MyApp.tsx

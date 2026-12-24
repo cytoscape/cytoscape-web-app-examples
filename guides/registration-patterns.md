@@ -120,10 +120,10 @@ The recipe
 [Add a layout of your own to the Layout menu](../cookbook/recipes/layout/register-app-layout.ts)
 has settings and a selection-only mode.
 
-> **A generated project's test accepts only `right-panel` and `apps-menu`.** If
-> you declare one of these three in `resources`, `npm test` fails at
-> `expect(['right-panel', 'apps-menu']).toContain(slot)`. Add the slot to that
-> list in `test/appConfig.test.ts`: the host does support it.
+> **In a project made by `create-cytoscape-app` 0.4.4 or older,** `npm test`
+> fails at `expect(['right-panel', 'apps-menu']).toContain(slot)` when you
+> declare one of these three in `resources`. The app is correct, and the test's
+> list is too short: add the slot to it in `test/appConfig.test.ts`.
 
 ### UI behind a menu item
 
@@ -141,6 +141,10 @@ export const exportViaMyApp = (apis: AppContextApis): void => {
 ```
 
 Dialogs are closed automatically when the app is disabled.
+
+`ExportForm` gets `apis` as a prop here. If the body uses a `cyweb/*` hook
+instead, load it with `lazy`, as a panel is, or
+[`npm test` cannot load your app](./troubleshooting.md#cannot-find-package-cyweb-in-npm-test).
 
 ### Host Props
 

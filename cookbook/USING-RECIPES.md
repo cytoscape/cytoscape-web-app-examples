@@ -106,7 +106,7 @@ nothing here was checked against it.
 ## 7. The shortest way to see one work
 
 ```bash
-npm create cytoscape-app my-app
+npm create cytoscape-app my-app -- --template menu
 cd my-app
 ```
 
