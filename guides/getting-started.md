@@ -102,21 +102,21 @@ npm run build && npx cyweb-app verify
 
 ## 3. Define Your App
 
-Create `src/MyApp.ts`:
+The scaffolder has already written `src/MyApp.tsx` (`src/MyApp.ts` in the
+`non-react` template). With one panel, one menu item and one context menu item,
+it looks like this:
 
 ```typescript
 import { lazy } from 'react'
-import type {
-  CyAppWithLifecycle,
-  AppContext,
-  ResourceDeclaration,
-} from 'cyweb/ApiTypes'
+import type { AppContext, CyAppWithLifecycle } from 'cyweb/ApiTypes'
 
 // Identity from package.json — the `cyweb` block and the standard fields,
 // handed over by the build. Do NOT `import packageJson from '../package.json'`:
 // that pulls the whole file, devDependencies included, into your browser bundle
 // to read one string.
 import { description, displayName, id, version } from 'virtual:cyweb-app-meta'
+
+import { myAction } from './menuActions' // you write this file in step 4
 
 export const MyApp: CyAppWithLifecycle = {
   // Written once, in package.json. `id` is the federation container name, this
@@ -169,11 +169,11 @@ export const MyApp: CyAppWithLifecycle = {
 }
 ```
 
-Export it from `src/index.ts`:
+`src/index.ts` exports it as the **default**, which is what the host loads. The
+scaffolder wrote this file too:
 
 ```typescript
-import { MyApp } from './MyApp'
-export default MyApp
+export { MyApp as default } from './MyApp'
 ```
 
 ---
@@ -212,19 +212,22 @@ export const myAction = (apis: AppContextApis): void => {
 
 Need a form, a table, or any other UI behind the item? Open a dialog from the
 action. The host owns the frame (title bar, Close "X", dismissal rules); you
-render only the body, and `render` receives `close`:
+render only the body, and `render` receives `close`. The body is JSX, so the
+file has to be named `src/menuActions.tsx`:
 
 ```tsx
+import type { AppContextApis } from 'cyweb/ApiTypes'
+
 export const myAction = (apis: AppContextApis): void => {
   apis.dialog.open({
     title: 'My Action',
-    render: ({ close }) => <MyForm onDone={close} />,
+    render: ({ close }) => <button onClick={close}>Done</button>,
   })
 }
 ```
 
-Import it in `MyApp.tsx` — `import { myAction } from './menuActions'` — and
-reference it as `onClick`. Optional fields: `tooltip`, `icon` (an image URI;
+Either way, `MyApp.tsx` imports it from `./menuActions` and passes it as
+`onClick`. Optional fields: `tooltip`, `icon` (an image URI;
 an SVG is painted in the row's text color), `isEnabled(apis)`, `order`,
 `group`, `requires`.
 
@@ -248,7 +251,7 @@ your workspace already turned on. **Apps → Manage Apps...** lists it, with a
 switch to turn it off.
 
 The host has accepted `?installApp=<manifestUrl>` all along — it is the same
-path the App Store will use. `installGate` allows a localhost app URL when the
+path the App Store uses. `installGate` allows a localhost app URL when the
 host is itself on localhost, which is what makes this work with no
 configuration. A deployed host can opt in to the same thing for its own origin;
 that is §5d, and it is off unless the deployment sets it.
@@ -271,7 +274,8 @@ npm run build:zip
 ```
 
 writes **`<appId>-<version>.zip`** next to your `package.json` — e.g.
-`myApp-0.1.0.zip`. That is the file the App Store submission page takes.
+`myApp-0.1.0.zip`. That is the file you upload to the App Store:
+[Submit it](#submit-it) says where.
 
 **`npm run build` does not write it.** The zip used to run on every build, which
 left stale archives beside every package.json; it has been opt-in since, and
@@ -322,11 +326,10 @@ At the root of the archive, generated from your `package.json`:
 }
 ```
 
-It exists because the App Store's submission form has **no application id field**
-— it derives one from the display name, and `My App` becomes `myapp`, which can
-never equal a `cyweb.id` of `myApp`. The host registers a remote under the
-catalog id and rejects an app whose exported `CyApp.id` differs, so the mismatch
-surfaces in the user's browser at install time.
+It carries your app's identity to the App Store. The id in the Store's catalog
+has to be your `cyweb.id`, letter for letter: the host registers a remote under
+the catalog id and rejects an app whose exported `CyApp.id` differs, so a
+mismatch would surface in the user's browser at install time.
 
 **Never edit it, and never commit one.** It is derived; `cyweb-app manifest`
 prints the same bytes if you want to look at it without building an archive.
@@ -338,8 +341,8 @@ does not find:
 
 | `package.json` | Becomes |
 | --- | --- |
-| `author` | the public author name — a display name only. An email is never published, and an author that IS an email is omitted with a warning |
-| `license` | the licence on the listing. SPDX identifiers, SPDX expressions and `UNLICENSED` all pass through as written |
+| `author` | the author name — a display name only. An email is never published, and an author that IS an email is omitted with a warning |
+| `license` | the licence. SPDX identifiers, SPDX expressions and `UNLICENSED` all pass through as written |
 | `repository` | the source link. `git@…`, `github:owner/repo` and a `.git` suffix are all accepted and normalized; the object form's `directory` is kept for monorepos |
 | `homepage` | the project's own page |
 | `cyweb.compatibleHostVersions` | the host versions this app declares itself compatible with |
@@ -349,6 +352,25 @@ packaging rather than going missing** — a `homepage` of `ftp://…`, a reposit
 with a query string, a non-string `description`. And **an explicit port, query
 or fragment in `repository` is rejected rather than stripped**, because dropping
 part of a URL changes what it addresses.
+
+> **The Store does not show these fields yet.** In the apps published so far
+> (checked in December 2026), the text on a listing is written at the Store, and
+> the catalog entry that the host reads has no description, licence or tags.
+> Fill the fields in anyway: they travel with your app in `cy-manifest.json`.
+
+### Submit it
+
+1. Open <https://apps.cytoscape.org/submit/select_platform>, choose
+   **Cytoscape Web - Bundle** and confirm. *GitHub Repository* is not supported
+   yet.
+2. Sign in with a Google account.
+3. Upload the zip.
+
+The Store reviews a submission before publishing it, and hosts the files itself:
+you need no server of your own. The published listing has an **Install in
+Cytoscape Web** button, which opens <https://web.cytoscape.org> and asks the user
+to confirm the install, and a manifest URL to paste under **Apps → Manage
+Apps... → Install from URL**.
 
 ---
 
@@ -399,12 +421,27 @@ silent blank panel.
 
 ## 5d. Develop Against a Shared Host
 
-You can point your dev server at dev1 and skip running a host altogether. Your
-app stays on `localhost`; only the host is remote.
+If your app has no JSX, you can point your dev server at dev1 and skip running a
+host altogether. Your app stays on `localhost`; only the host is remote.
 
 ```bash
 CYWEB_DEV_HOST=https://dev1.ndexbio.org/cytoscape npm run dev
 ```
+
+**React components do not run on dev1 from a dev server yet**
+(`@cytoscape-web/app-runtime` 0.4.1). dev1 is a production build of the host, and
+what `npm run dev` serves for a component expects a development build:
+
+| Your app | On dev1 |
+| --- | --- |
+| has no JSX: menu actions, layouts, event listeners | works |
+| loads a panel with `lazy(() => import(…))` | installs, but the panel shows "Plugin unavailable", and after that a reload of the host no longer loads the app |
+| has JSX in a file that `MyApp.tsx` imports directly, such as a dialog body in `menuActions.tsx` | does not load |
+
+For anything with a UI of its own, which includes the default `panel` template,
+run a host on your machine (§5 and §6). A built and deployed app is not affected.
+[Troubleshooting](./troubleshooting.md#a-shared-host-shows-plugin-unavailable-or-cant-detect-preamble)
+lists the messages.
 
 > **Requires `@cytoscape-web/app-runtime` 0.2.0 or newer.** `0.1.0` ignores the
 > variable *silently*: no error, the banner just still names `localhost:5500`.
@@ -472,14 +509,16 @@ The host has to permit this — it is a per-deployment opt-in naming the one
 origin it applies to, and dev1 sets it. A host that has not opted in refuses the
 install and says so.
 
-### Production is not this, yet
+### Production does not install from `localhost`
 
-`https://web.cytoscape.org` will not work this way. It is still a Webpack build
-and predates the descriptor the SDK's runtime resolver reads, so an app built
-with this toolchain resolves **no exports** against it and fails silently — the
-remote appears to load and provides nothing. Production gains this when the
-current `development` branch ships there and the same opt-in is enabled for it;
-until then, dev1 is the shared host to use.
+`https://web.cytoscape.org` runs apps built with this toolchain, but it has not
+opted in. The same link there ends in:
+
+> Failed to install app from http://localhost:6001/cyweb-app.json: **its URL is
+> not from an allowed origin**
+
+Your app gets into production through the App Store: see
+[§5b](#5b-package-for-the-app-store).
 
 ---
 
@@ -496,7 +535,8 @@ cd my-app && npm run dev
 Then open the install link your app printed (step 5). Your panel appears in the
 right-side panel area, and your menu item under the **Apps** dropdown.
 
-> One terminal is enough if you use a shared host instead — see §5d.
+> For an app without JSX, one terminal is enough: use a shared host instead of
+> the first one — see §5d.
 
 > Reloading the host page picks up app changes; Vite's HMR does not cross the
 > federation boundary.

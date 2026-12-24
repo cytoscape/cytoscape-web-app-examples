@@ -57,8 +57,9 @@ export const MyApp: CyAppWithLifecycle = {
 
 ### ResourceDeclaration Fields
 
-The two slots take different shapes. A panel is a component the host mounts;
-an Apps-menu entry is **plain data** the host renders as a standard menu row.
+Most apps use two slots, and they take different shapes. A panel is a component
+the host mounts; an Apps-menu entry is **plain data** the host renders as a
+standard menu row. [Three more slots](#the-other-slots) follow below.
 
 **`slot: 'right-panel'`**
 
@@ -89,6 +90,40 @@ There is no `component`, `title`, `closeOnAction` or `errorFallback` on a menu
 entry: the host draws every row itself, so no app can change the shared
 dropdown's size, font or colors, and it closes the dropdown after `onClick`.
 Passing a `component` fails registration with `APP9`.
+
+### The other slots
+
+| Slot | What it adds | Required fields | In `mount()` |
+|------|--------------|-----------------|--------------|
+| `layout-algorithm` | A layout in the **Layout** menu | `id`, `displayName`, `run(context)` | `registerLayout()` |
+| `search-bar` | A search provider in the network search bar at the top of the **Workspace** tab | `id`, `name`, `onSubmit({ query })` | `registerNetworkSearchProvider()` |
+| `modal-launcher` | A dialog that stays closed until your code calls `apis.resource.openModal(id)` | `id`, `component` (receives `requestClose`) | `registerModal()` |
+
+A layout's `run` returns a position for each node it moves; the host applies them
+in one step:
+
+```typescript
+resources: [
+  {
+    slot: 'layout-algorithm',
+    id: 'row',
+    displayName: 'My App: Row',
+    run: ({ nodes }) =>
+      Object.fromEntries(
+        nodes.map((node, i): [string, [number, number]] => [node.id, [i * 80, 0]]),
+      ),
+  },
+]
+```
+
+The recipe
+[Add a layout of your own to the Layout menu](../cookbook/recipes/layout/register-app-layout.ts)
+has settings and a selection-only mode.
+
+> **A generated project's test accepts only `right-panel` and `apps-menu`.** If
+> you declare one of these three in `resources`, `npm test` fails at
+> `expect(['right-panel', 'apps-menu']).toContain(slot)`. Add the slot to that
+> list in `test/appConfig.test.ts`: the host does support it.
 
 ### UI behind a menu item
 
@@ -130,7 +165,8 @@ mount(context: AppContext) {
   const { apis } = context
 
   // Register a panel only if the host supports the slot
-  if (apis.resource.getSupportedSlots().includes('right-panel')) {
+  const supported = apis.resource.getSupportedSlots()
+  if (supported.success && supported.data.slots.includes('right-panel')) {
     apis.resource.registerPanel({
       id: 'ConditionalPanel',
       title: 'Conditional',
@@ -182,12 +218,18 @@ apis.resource.unregisterAll()  // remove all resources for this app
 
 ```typescript
 // List all resources registered by this app
-const resources = apis.resource.getRegisteredResources()
-// → [{ id, slot, title, resourceId, order }, ...]
+const registered = apis.resource.getRegisteredResources()
+if (registered.success) {
+  console.info(registered.data.resources)
+  // → [{ resourceId, slot, id, title?, order?, requires? }, ...]
+}
 
 // Check why a specific resource is visible or hidden
-const vis = apis.resource.getResourceVisibility('MainPanel')
-// → { registered, visible, reason? }
+const visibility = apis.resource.getResourceVisibility('MainPanel')
+if (visibility.success && !visibility.data.visible) {
+  console.info(visibility.data.hiddenReason)
+  // → 'app-inactive' | 'requires-network' | 'requires-selection' | 'slot-not-rendered'
+}
 ```
 
 ---

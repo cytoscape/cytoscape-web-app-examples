@@ -55,6 +55,10 @@ legible). Several others were assumed to need the host and do not.
 | `apiVersion` is declared by the host and by every app, and **compared by nobody** | `hostDescriptor.ts:20-22`, which says so itself |
 | The publishing path is "email the core team and get a PR merged into `apps.json`". The App Store is a **669-line design document** | `README.md:66-72`, `app-store-design.md` |
 
+> **Update, 2026-12-24.** The last row no longer holds. The App Store takes zips for
+> Cytoscape Web in production, and three web apps are listed there. The README and
+> `guides/getting-started.md` §5b now describe that route.
+
 ### 1.2 Strengths to preserve
 
 - `project-template/vite.config.ts` — a rare config that explains each of its four
@@ -337,6 +341,10 @@ For the App Store (`apps.cytoscape.org`) the host's **distribution** machinery i
 `?installApp=`, the origin allowlist, `installGate`, semver `compatibleHostVersions`, workspace
 persistence. Only the server is missing.
 
+> **Update, 2026-12-24.** The server exists. The Store takes an uploaded bundle, reviews it,
+> hosts the files, and its listings install through `?installApp=`. Publication is reviewed,
+> not self-service, so the gate below still stands for anything more open than that.
+
 > **Gated on Theme G.** The distribution path being ready is not the same as being safe to
 > open: an installed app has the host's full privileges, including credential access. A
 > self-service registry must not launch before G-1…G-5. The examples-side work below can be
@@ -382,6 +390,11 @@ letting a developer discover it at install time.
 
 The zip is produced on every build and nothing consumes it. Make the D-1 submission flow
 accept it.
+
+> **Update, 2026-12-24.** Done by the App Store: two of the published web apps were packaged
+> by `@cytoscape-web/app-runtime` (see
+> [`cy-manifest-production-verification.md`](../app-sdk/cy-manifest-production-verification.md)
+> §1). The zip has also been opt-in for some time (`npm run build:zip`).
 
 ---
 
@@ -574,7 +587,7 @@ narrowly removes this configuration outright.
 | **H-2** Additive catalog sources | `obtainCatalogEntries` **replaces**: given a custom source it never fetches `DEFAULT_MANIFEST_URL`. `composeCatalog` unions the manifest with `installedApps`, not manifest with manifest. An organization wanting "internal apps **and** public apps" must copy the public entries into its own manifest |
 | **H-3** Organization-wide provisioning | `setManifestSource` is called only from `AppSettingsDialog`. There is no URL parameter, no policy file, no deployment-time default — every user configures it by hand. (`?installApp=` installs one app; it does not select a catalog) |
 | **H-4** Keep this configuration working across the G-6 fix | See the acceptance constraint under G-6 |
-| **H-5** Let a non-localhost host opt into localhost apps | **DONE** — cytoscape-web PR #677, deployed to dev1 2026-08-19. `allowsLocalhostAppsOn` names the one origin it applies to and is honoured only against the origin actually served, so the value is inert wherever it is copied. Verified end to end against dev1: an app on `localhost` installs into the shared host and mounts |
+| **H-5** Let a non-localhost host opt into localhost apps | **DONE** — cytoscape-web PR #677, deployed to dev1 2026-08-19. `allowsLocalhostAppsOn` names the one origin it applies to and is honoured only against the origin actually served, so the value is inert wherever it is copied. Verified end to end against dev1: an app on `localhost` installs into the shared host and mounts. **That is all it verified.** Found on 2026-12-24: a React component served by a dev server does not run on dev1, which is a production build of the host, so a panel shows "Plugin unavailable". The guides say so now; the fix belongs in `@cytoscape-web/app-runtime` |
 
 H-1 is the prerequisite for H-2…H-4 and is independently useful: every value in
 `config.json` is currently frozen at build time for every deployment.
