@@ -88,8 +88,18 @@ npm run build && npx cyweb-app verify
 ```
 
 `npm run dev` serves an app manifest and prints a `?installApp=` link. Opening it
-against a running local host installs the app — **nothing in the host repository
-is edited.**
+installs the app into a Cytoscape Web running on your machine, the host —
+**nothing in the host repository is edited.**
+
+**No Cytoscape Web on your machine?** Use the shared development host. Your app
+is still served from your machine:
+
+```bash
+npx cross-env CYWEB_DEV_HOST=https://dev1.ndexbio.org/cytoscape npm run dev
+```
+
+The browser asks once whether the site may "access other apps and services on
+this device". That is your dev server: click **Allow**.
 
 ## Developer Preview
 

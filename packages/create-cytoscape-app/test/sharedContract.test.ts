@@ -6,6 +6,10 @@
 // reserved-id list are copied here. A copy is a copy that drifts, so these tests
 // read the normative artifact and fail when it does. Scaffolding a project that
 // then fails its own first build is the failure being prevented.
+//
+// The slots in the generated smoke test are a copy too, of a type, which a test
+// cannot import. Two of the five were in it, so a correct app failed its own
+// `npm test`.
 
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -15,6 +19,7 @@ import { describe, expect, it } from 'vitest'
 import {
   RESERVED_APP_IDS,
   SEMVER,
+  TEMPLATES,
   validateSpec,
   warnSpec,
 } from '../src/scaffold.js'
@@ -96,6 +101,37 @@ describe('reserved app ids', () => {
 
   it('still accepts an ordinary id', () => {
     expect(validateSpec(specWith({}))).toEqual([])
+  })
+})
+
+describe('the slots the smoke tests accept', () => {
+  const read = (path: string): string =>
+    readFileSync(join(import.meta.dirname, '../../..', path), 'utf8')
+  const quoted = (list: string | undefined): string[] =>
+    [...(list ?? '').matchAll(/'([^']+)'/g)].map((match) => match[1]).sort()
+
+  const slots = quoted(
+    /^type ResourceSlot = ([^;]+);/m.exec(
+      read('node_modules/@cytoscape-web/api-types/dist/index.d.ts'),
+    )?.[1],
+  )
+
+  it('reads them from api-types, or this file proves nothing', () => {
+    expect(slots).toContain('right-panel')
+  })
+
+  // The example apps are not generated, but people copy project-template by
+  // hand, and read the other two.
+  it.each([
+    ...TEMPLATES.map((t) => `packages/create-cytoscape-app/templates/${t}`),
+    'project-template',
+    'hello-world',
+    'network-workflows',
+  ])('are all of them in %s', (dir) => {
+    const list = /const SLOTS: ResourceSlot\[\] = \[([^\]]+)\]/.exec(
+      read(`${dir}/test/appConfig.test.ts`),
+    )
+    expect(quoted(list?.[1])).toEqual(slots)
   })
 })
 
