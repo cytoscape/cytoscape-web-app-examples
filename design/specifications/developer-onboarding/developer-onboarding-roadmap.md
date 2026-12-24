@@ -677,26 +677,41 @@ HTTPS host on a non-`/` base path, and hosting an app served from a developer's
 
 #### F-1. The pinned toolchain carries known advisories 【both repos】
 
-Both repositories pin `vite@8.0.13` and `@module-federation/vite@1.16.8`, matched
-to each other on purpose, and both carry the same five high-severity advisories:
+Two pins, and only one of them ties the repositories together.
+
+**`vite`: DONE here** (2026-12-24, `8.0.13` → `~8.3.8`, in `app-runtime` 0.4.3 and
+`create-cytoscape-app` 0.4.6). The reason was GHSA-p4f5-76q4-ffq7: a request to the dev
+server can run code on the developer's machine. A generated app's dev server listens on
+`localhost` only, but it answers any site that the browser lets reach it, and a
+developer gives dev1 that permission. A harmless marker in such a request came back as
+code with 8.0.13, and escaped with 8.3.8.
+
+- It needs no coordination. The host moved to the 8.3 line by itself (2026-10-28), and
+  apps served and built with 8.0.13 kept working in it.
+- The SDK's peer range is now `^8.0.13`; the SDK's tests also pass with 8.4.6. With the
+  exact peer, raising Vite in an existing project ended with a warning, and the next
+  `npm ci` failed. An exact peer on the new version would have been worse: a project
+  takes the new SDK through its `^0.4.x` range, and an install without a lockfile fails.
+- Generated projects ask for `~8.3.8`, so they get the patch releases of that line
+  without a release of the scaffolder.
+
+**`@module-federation/vite`: open, and it needs both repositories.** It produces the
+federation output — the remoteEntry format, the share-scope wiring — that this whole
+project verifies. Both repositories pin `1.16.8` precisely so they cannot disagree. All
+that is left in a generated project's `npm audit` comes through it:
 
 | Advisory | Reaches us through | Exploitable here? |
 | --- | --- | --- |
-| `adm-zip <0.6.0` — crafted ZIP triggers a 4GB allocation | `@module-federation/vite` → `dts-plugin` | **No.** The vulnerability is in *parsing* a ZIP; neither repo reads one. The SDK only ever creates them |
-| `undici 7.0.0-7.28.0` — twelve advisories | same path | Not reached: `dts-plugin` is build-time type generation, and `dts: false` everywhere |
-| `vite 8.0.0-8.0.15` — `server.fs.deny` bypass, launch-editor NTLM disclosure | direct | Windows dev servers only. Affects a developer's own machine, not published artifacts or Cytoscape Web's users |
+| `adm-zip <=0.6.0` | the plugin → `dts-plugin`; a generated project also declares it, for `build:zip` | **No.** The vulnerabilities are in *reading* a ZIP. The SDK only ever creates them |
+| `undici 7.0.0-7.30.0`, `ws 8.0.0-8.22.2`, `cron-parser <=5.10.0` | the plugin → `dts-plugin` | Not reached: `dts-plugin` is build-time type generation, and `dts: false` everywhere |
 
 **None of them reach a published app or an end user.** They are build-tooling
 advisories on a developer's machine.
 
-They cannot be fixed in one repository. `@module-federation/vite` produces the
-federation output — the remoteEntry format, the share-scope wiring — that this
-whole project verifies, and the two repos pin it to the same version precisely so
-they cannot disagree. Bumping the examples alone manufactures the host/app
-divergence P-1 exists to catch; `npm audit fix --force` would do exactly that,
-jumping 1.16.8 → 1.20.7 and vite → 8.2.1, both outside the stated ranges.
-
-Do it as **one coordinated bump across both repos**, through the full loop:
+Bumping the plugin in the examples alone manufactures the host/app divergence P-1 exists
+to catch. `npm audit fix --force` in this repository does exactly that, jumping
+1.16.8 → 1.26.2; in a generated project it finds no fix and changes nothing. Do it as
+**one coordinated bump across both repos**, through the full loop:
 `verify:federation`, the in-host load, and `preflight:apps`. Not as a pre-release
 tidy-up.
 
