@@ -79,6 +79,10 @@ be right, and four to need a different remedy than proposed.
       with the current SDK resolves **no exports** there and fails silently.
       Recorded in `getting-started.md` §5d but **not in the README**
 
+> **Update, 2026-12-24.** Neither holds any more. The App Store takes the zip in
+> production, and `web.cytoscape.org` runs Cytoscape Web 1.1.1, a Vite build that
+> loads apps built with the SDK.
+
 ### 0.4 Already fixed — not in scope
 
 The review was written against a state before the 0.3.x releases.
@@ -188,6 +192,9 @@ establishes.
 - [ ] `guides/troubleshooting.md` — `jest.mock` → Vitest (roadmap Theme F)
 
 ### B-2. Stop describing what does not exist
+
+> **Superseded, 2026-12-24.** Both exist now (see the update in 0.3), so the README
+> and the guides describe the App Store and production as they are.
 
 - [ ] The App Store submission page is named as **future**, not as a place to
       send a zip today

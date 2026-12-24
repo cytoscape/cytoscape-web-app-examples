@@ -248,7 +248,8 @@ Confirm each behavior in a running host of each release before changing the text
       `src/assets/apps.json`. Both now say "the deployment's curated `apps.json`", and the
       guide points to the README's "Publishing to the public Cytoscape Web site"
 - [x] Not changed, deliberately: `guides/architecture-overview.md`'s "curated `apps.json`"
-      and the README's "curated allowlist", which are right on both
+      and the README's "curated allowlist", which are right on both. (Both were
+      rewritten on 2026-12-24: the App Store is the way to the public site now)
 
 ### Verification (Phase 0 follow-up)
 

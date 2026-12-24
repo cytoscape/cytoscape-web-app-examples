@@ -90,8 +90,9 @@ Start a host (`npm run dev` in a [cytoscape-web](https://github.com/cytoscape/cy
 checkout), open that link, and confirm the install. The app is on as soon as you
 confirm; **Apps → Manage Apps...** lists it, with a switch to turn it off.
 
-**Or skip the host checkout entirely** and develop against the shared staging
-host, with your app still on `localhost`:
+**Or skip the host checkout** and develop against the shared staging host, with
+your app still on `localhost`. This works for an app without JSX, such as the
+`menu` and `non-react` templates:
 
 ```bash
 CYWEB_DEV_HOST=https://dev1.ndexbio.org/cytoscape npm run dev
@@ -105,6 +106,12 @@ for what that prompt says and what to do if you have already dismissed it.
 > **Needs `@cytoscape-web/app-runtime` 0.2.0 or newer.** `0.1.0` ignores the
 > variable *silently* — the banner still names `localhost:5500` and the app
 > still loads the local host, which is the only tell.
+
+> **Panels, and dialogs written in JSX, need a local host for now.** dev1 is a
+> production build of the host, and React components served by `npm run dev` do
+> not run in it: a panel shows "Plugin unavailable". A built and deployed app is
+> not affected.
+> [What you see, and why](guides/troubleshooting.md#a-shared-host-shows-plugin-unavailable-or-cant-detect-preamble).
 
 **Nothing in the host repository is edited.** Your dev server serves a one-entry
 app manifest at `/cyweb-app.json`, generated from your `package.json` on every
@@ -147,11 +154,25 @@ depends on the host's version:
 
 ### Publishing to the public Cytoscape Web site
 
-Still manual, and deliberately so. The production instance loads apps from a
-curated allowlist (`apps.json`) maintained by the core team; a self-service App
-Store is designed but not built, and its launch is gated on the same host-side
-isolation work as the banner above. To publish, please
-[contact the Cytoscape team](https://github.com/cytoscape/cytoscape-web/issues).
+Through the [Cytoscape App Store](https://apps.cytoscape.org/apps/platform/web/).
+Build the archive first:
+
+```bash
+npm run build:zip     # writes <appId>-<version>.zip
+```
+
+Then open <https://apps.cytoscape.org/submit/select_platform>, choose
+**Cytoscape Web - Bundle**, sign in with a Google account and upload the zip.
+The Store reviews a submission before publishing it, and hosts the files itself,
+so you need no server of your own. A published listing has an **Install in
+Cytoscape Web** button, which opens <https://web.cytoscape.org> and asks the user
+to confirm.
+
+**A review is not a sandbox.** An app from the Store runs with the host's full
+privileges, like any other; the banner at the top applies to it too.
+
+What to fill in before you submit:
+[getting-started §5b](guides/getting-started.md#5b-package-for-the-app-store).
 
 ---
 
@@ -290,9 +311,12 @@ export const MyApp: CyAppWithLifecycle = {
 
 | Resource                                                                                                                                                                                  | Description                                                                                |
 | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| [**App API Reference**](https://github.com/cytoscape/cytoscape-web/blob/development/src/app-api/api_docs/Api.md)                                                                          | Complete reference for all domain APIs, ResourceApi, Event Bus, error codes, and lifecycle |
+| [**App API Reference**](https://github.com/cytoscape/cytoscape-web/blob/v1.1.1/src/app-api/api_docs/Api.md)                                                                               | Complete reference for all domain APIs, ResourceApi, Event Bus, error codes, and lifecycle |
 | [`@cytoscape-web/api-types`](https://www.npmjs.com/package/@cytoscape-web/api-types) ([README](https://github.com/cytoscape/cytoscape-web/blob/development/packages/api-types/README.md)) | TypeScript types package — install for IDE support                                         |
 | [CHANGELOG](https://github.com/cytoscape/cytoscape-web/blob/development/packages/api-types/CHANGELOG.md)                                                                                  | Version history for the types package                                                      |
+
+The reference is linked at the 1.1.1 release. The same file on the host's
+`development` branch already describes methods that no released host has.
 
 ### Specifications (Advanced)
 
@@ -314,7 +338,7 @@ All API methods return `ApiResult<T>`. Always check `result.success` before read
 | **ElementApi**     | `cyweb/ElementApi`     | Create/delete nodes and edges, graph traversal queries               |
 | **NetworkApi**     | `cyweb/NetworkApi`     | Create/delete networks, import CX2                                   |
 | **SelectionApi**   | `cyweb/SelectionApi`   | Read and mutate the current selection                                |
-| **ViewportApi**    | `cyweb/ViewportApi`    | Pan, zoom, fit, read/write node positions                            |
+| **ViewportApi**    | `cyweb/ViewportApi`    | Fit the view to the network, read and write node positions           |
 | **TableApi**       | `cyweb/TableApi`       | Read and write node/edge attribute tables                            |
 | **VisualStyleApi** | `cyweb/VisualStyleApi` | Set defaults, bypasses, and mappings                                 |
 | **LayoutApi**      | `cyweb/LayoutApi`      | Run layout algorithms                                                |

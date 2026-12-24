@@ -24,16 +24,16 @@ them via the `cyweb/` import prefix.
 │    cyweb/NetworkApi          │     │                         │
 │    cyweb/AppIdContext        │     │  remotes:               │
 │    cyweb/EventBus            │     │    cyweb → host URL     │
-│    ... (26 total)           │     │                         │
+│    ...                      │     │                         │
 └─────────────────────────────┘     └─────────────────────────┘
 ```
 
 ### Shared Singletons
 
 Five packages are provided by the host as shared singletons: `react`,
-`react-dom`, `@mui/material`, `@emotion/react` and `@emotion/styled`. Declare
-all five in `shared` in your `vite.config.ts`, with `singleton: true` **and
-`import: false`**.
+`react-dom`, `@mui/material`, `@emotion/react` and `@emotion/styled`.
+`defineCyWebApp` declares all five for you, with `singleton: true` **and
+`import: false`**; you add nothing to `vite.config.ts`.
 
 `import: false` is what makes your app bundle no copy at all. Without it the
 plugin emits a local fallback for each package — and those fallbacks are
@@ -49,9 +49,9 @@ and a panel that ignores the host's theme.
 > **Import from the root barrel.** `import { Box } from '@mui/material'`, never
 > `import Box from '@mui/material/Box'`. Share keys are matched exactly, and
 > MUI subpaths are not in the plugin's known-subpath list, so a subpath import
-> silently bundles MUI into your app instead of resolving the host's. React
-> works either way, which is exactly why this defect hides. `npm run
-> check:imports` enforces it and the build fails if it slips through.
+> bundles MUI into your app instead of resolving the host's. React works either
+> way, which is exactly why this defect hides, so the build fails when it finds
+> MUI in your bundle.
 
 ### App Discovery
 
@@ -74,13 +74,15 @@ file in the host repository**:
 
 | Route | When |
 | --- | --- |
-| `?installApp=<manifestUrl>` deep link | Development. Your dev server serves this manifest at `/cyweb-app.json`, generated from your `package.json` per request, and prints the link on startup |
+| `?installApp=<manifestUrl>` deep link | Development: your dev server serves this manifest at `/cyweb-app.json`, generated from your `package.json` per request, and prints the link on startup. The App Store too: its **Install in Cytoscape Web** button opens the same kind of link |
 | **Apps → Manage Apps... → Install from URL** | The same thing by hand, one app at a time |
 | **Apps → Manage Apps... → Manifest Source** | Point the host at a catalog of several apps |
 
-The production instance additionally ships a curated `apps.json` at its own
-origin, which is how the published examples appear without anyone installing
-them.
+A deployment can also ship an `apps.json` of its own. That list belongs to
+whoever runs the deployment, and from Cytoscape Web 1.1.1 every app in it is on
+by default for every user. You do not ask to be added to the public site's list:
+your app gets there through the
+[App Store](./getting-started.md#5b-package-for-the-app-store).
 
 `id` is the unique identifier, and it has to match the Module Federation
 container name and your `CyApp.id`. You do not keep those in step by hand:
@@ -109,11 +111,11 @@ Object.defineProperty(window, '__CYWEB_HOST__', {
 
 The property flags are part of the contract, not decoration: a plain assignment
 would freeze the *value* while leaving `window.__CYWEB_HOST__` itself writable
-and configurable, and `npm run preflight:host` checks all three. Immutability is
-promised because the federation runtime caches a remote's `Module` against the
-`remoteInfo` it was created with — a descriptor that changed after a remote had
-loaded could not reach that remote anyway, so the host says so rather than
-implying an update path that does not exist.
+and configurable, and this repository's `npm run preflight:host` checks all
+three. Immutability is promised because the federation runtime caches a remote's
+`Module` against the `remoteInfo` it was created with — a descriptor that changed
+after a remote had loaded could not reach that remote anyway, so the host says so
+rather than implying an update path that does not exist.
 
 The Module Federation runtime plugin that `defineCyWebApp` registers for you —
 it lives in `@cytoscape-web/app-runtime`, not in your sources — reads that
@@ -211,7 +213,7 @@ npm install --save-dev @cytoscape-web/api-types
 This provides:
 - **API interfaces** — `ElementApi`, `NetworkApi`, `ResourceApi`, etc.
 - **Data types** — `IdType`, `CyNetwork`, `Table`, `NetworkView`, etc.
-- **Result types** — `ApiResult<T>`, `ok()`, `fail()`, `isOk()`, `isFail()`
+- **Result types** — `ApiResult<T>`, `ApiError`
 - **App types** — `CyApp`, `CyAppWithLifecycle`, `AppContext`, `AppContextApis`
 - **MF declarations** — TypeScript module declarations for `cyweb/*` imports
 
@@ -225,32 +227,43 @@ type ApiResult<T = void> = ApiSuccess<T> | ApiFailure
 // Check with .success flag (discriminated union)
 const result = apis.element.getNode(networkId, nodeId)
 if (result.success) {
-  console.log(result.data)  // typed as { node: Node; data: NodeData }
+  console.log(result.data.attributes, result.data.position)
 } else {
   console.error(result.error.code, result.error.message)
 }
-
-// Or use helper functions
-import { isOk, isFail } from 'cyweb/ApiTypes'
-if (isOk(result)) { ... }
 ```
 
 ### Error Codes
 
-Common error codes (subset):
+`result.error` is `{ code, severity, message }`. The code is a short string; the
+message says what went wrong in words. The ones you are most likely to meet:
+
+| `code` | Name in the host | Meaning |
+|--------|------------------|---------|
+| `APP1` | `AppCodes.NETWORK_NOT_FOUND` | No network with that id |
+| `APP2` | `AppCodes.NO_CURRENT_NETWORK` | No network is open |
+| `APP3` | `AppCodes.OPERATION_FAILED` | An unexpected error inside the host |
+| `APP9` | `AppCodes.INVALID_INPUT` | A bad argument, such as an empty label |
+| `GL1` | `ElementCodes.NODE_NOT_FOUND` | No node with that id |
+| `GL2` | `ElementCodes.EDGE_NOT_FOUND` | No edge with that id |
+| `AC6` | `TableCodes.COLUMN_ALREADY_EXISTS` | The table already has that column |
 
 ```typescript
-const ApiErrorCode = {
-  NetworkNotFound: 'NETWORK_NOT_FOUND',    // no network with that ID
-  InvalidInput: 'INVALID_INPUT',           // bad argument (empty label, etc.)
-  OperationFailed: 'OPERATION_FAILED',     // unexpected internal error
-  NoCurrentNetwork: 'NO_CURRENT_NETWORK',  // no network is loaded
-  // ... 7 more codes
-} as const
+const result = apis.element.getNode(networkId, nodeId)
+if (!result.success && result.error.code === 'GL1') {
+  // the node was deleted in the meantime
+}
 ```
 
-For the complete list (11 codes), see the
-[App API Reference](https://github.com/cytoscape/cytoscape-web/blob/development/src/app-api/api_docs/Api.md#error-codes).
+The host's [error code reference](https://github.com/cytoscape/cytoscape-web/blob/v1.1.1/src/app-api/api_docs/ErrorCodes.md)
+lists every code and the methods that return it.
+
+> **Compare with the string.** `cyweb/ApiTypes` also has the names as values
+> (`AppCodes`, `ElementCodes`, `TableCodes`, `StyleCodes`), and helpers such as
+> `isOk()`. Those load from the running host, so reading one in `mount()` can
+> throw: it may not have arrived yet. Importing one in a file that loads together
+> with `src/index.ts` also makes a generated project's `npm test` fail with
+> "Cannot find package 'cyweb/ApiTypes'". `import type` has neither problem.
 
 ---
 
@@ -309,11 +322,11 @@ These modules are available via the `cyweb/` prefix:
 
 | Module | Import Example | Description |
 |--------|---------------|-------------|
-| `cyweb/ApiTypes` | `import type { IdType } from 'cyweb/ApiTypes'` | All public type exports |
+| `cyweb/ApiTypes` | `import type { IdType } from 'cyweb/ApiTypes'` | All public types |
 | `cyweb/ElementApi` | `import { useElementApi } from 'cyweb/ElementApi'` | Node/edge CRUD + graph traversal |
 | `cyweb/NetworkApi` | `import { useNetworkApi } from 'cyweb/NetworkApi'` | Network operations |
 | `cyweb/SelectionApi` | `import { useSelectionApi } from 'cyweb/SelectionApi'` | Selection state |
-| `cyweb/ViewportApi` | `import { useViewportApi } from 'cyweb/ViewportApi'` | Pan, zoom, fit |
+| `cyweb/ViewportApi` | `import { useViewportApi } from 'cyweb/ViewportApi'` | Fit the view, read and write node positions |
 | `cyweb/TableApi` | `import { useTableApi } from 'cyweb/TableApi'` | Node/edge table data |
 | `cyweb/VisualStyleApi` | `import { useVisualStyleApi } from 'cyweb/VisualStyleApi'` | Visual mappings |
 | `cyweb/LayoutApi` | `import { useLayoutApi } from 'cyweb/LayoutApi'` | Layout algorithms |

@@ -63,7 +63,7 @@ cannot go stale when you change the port or the version.
   "cyweb": {
     "id": "myApp",
     "displayName": "My App",
-    "port": 6000
+    "port": 6001
   }
 }
 ```
@@ -73,8 +73,8 @@ Module Federation container name, the `CyApp.id` and the id the host registers,
 all at the same time — before this block those were three separate strings that
 had to be kept in agreement by hand.
 
-Pick a port nothing else uses. The examples occupy 2222, 3333, 5555, 6100 and
-7001, and the host takes 5500.
+Pick a port nothing else uses, and not `6000`: browsers block it. The examples
+occupy 2222, 3333, 5555, 6100 and 7001, and the host takes 5500.
 
 ### 2. `vite.config.ts`
 
@@ -189,7 +189,7 @@ production, a staging host, or a colleague's `localhost:5500`.
 Verify the output before publishing:
 
 ```bash
-npm run verify:federation   # from the repo root
+npx cyweb-app verify
 ```
 
 ## Submitting to the App Store
@@ -199,7 +199,10 @@ npm run build:zip
 ```
 
 writes **`<appId>-<version>.zip`** next to `package.json` — for this template,
-`template-1.0.0.zip`. Upload that file on the App Store submission page.
+`template-1.0.0.zip`. To submit it, open
+<https://apps.cytoscape.org/submit/select_platform>, choose **Cytoscape Web -
+Bundle**, sign in with a Google account and upload that file. The Store reviews a
+submission before publishing it, and hosts the files itself.
 
 **`npm run build` does not write it**; the zip is opt-in, so ordinary builds do
 not leave archives lying around.
@@ -230,11 +233,14 @@ warns about each one it does not find:
 
 | `package.json` | Becomes |
 | --- | --- |
-| `author` | the public author name — a display name only, never an email |
-| `license` | the licence on the listing |
+| `author` | the author name — a display name only, never an email |
+| `license` | the licence |
 | `repository` | the source link; the object form's `directory` is kept for monorepos |
 | `homepage` | the project's own page |
 | `cyweb.compatibleHostVersions` | the host versions this app declares itself compatible with |
+
+The Store does not show these fields yet (checked in December 2026): the text on
+a listing is written at the Store.
 
 ---
 
