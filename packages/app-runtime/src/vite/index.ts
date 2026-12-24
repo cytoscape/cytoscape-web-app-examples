@@ -22,6 +22,7 @@ import { cywebDevInstall } from './devInstall.js'
 import { noSharedPayload } from './noSharedPayload.js'
 import { assertNoProtectedOverrides } from './protectedFields.js'
 import { CYWEB_SHARED } from './shared.js'
+import { sharedHostJsx } from './sharedHostJsx.js'
 import { cywebAppMeta } from './virtualMeta.js'
 import { resolveAppStoreZip, zipForAppStore } from './zipForAppStore.js'
 
@@ -171,6 +172,9 @@ export interface CyWebAppOptions {
    * For plugins, aliases, `define`, test settings — anything the SDK does not
    * anticipate. Setting a field the SDK owns is a fatal error naming the path;
    * see `protectedFields.ts` for the list and the reasons.
+   *
+   * In a dev session whose host is not on this machine, `server.hmr` and
+   * `oxc.jsx.development` are false whatever this says; see `sharedHostJsx.ts`.
    */
   readonly vite?: UserConfig
 }
@@ -263,6 +267,7 @@ export const defineCyWebApp = (configFileUrl: string, options: CyWebAppOptions =
       // a non-React app is not required to have it installed.
       const { default: reactPlugin } = await import('@vitejs/plugin-react')
       plugins.push(reactPlugin())
+      if (!devHost.isLoopback) plugins.push(sharedHostJsx())
     }
     plugins.push(
       cywebAppMeta(meta),
