@@ -16,6 +16,7 @@ import { isInteractive } from './interactive.js'
 import { basename, resolve } from 'node:path'
 
 import {
+  SHARED_HOST_URL,
   TEMPLATES,
   type PackageManager,
   type ScaffoldSpec,
@@ -222,6 +223,10 @@ Next:
   cd ${targetDir}${noInstall ? `\n  ${pm} install` : ''}
   ${pm} run dev
 
-The dev server prints a link that installs this app into a running local host.
-Nothing in the host repository needs editing.
+The dev server prints a link that installs this app into a Cytoscape Web running
+on your machine. Nothing in the cytoscape-web repository needs editing.
+
+No Cytoscape Web on your machine? Use the shared development host:
+
+  npx cross-env CYWEB_DEV_HOST=${SHARED_HOST_URL} ${pm} run dev
 `)

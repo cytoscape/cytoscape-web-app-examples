@@ -400,6 +400,9 @@ const REPOSITORY_FILES =
 const GUIDE_URL = `${REPOSITORY_FILES}/guides/getting-started.md`
 const COOKBOOK_URL = `${REPOSITORY_FILES}/cookbook/README.md`
 
+/** The shared development host, for people who run no Cytoscape Web. */
+export const SHARED_HOST_URL = 'https://dev1.ndexbio.org/cytoscape'
+
 const READMEFor = (spec: ScaffoldSpec): string => `# ${spec.displayName}
 
 A [Cytoscape Web](https://web.cytoscape.org) app.
@@ -418,7 +421,7 @@ the link, and confirm. No file in that checkout has to be edited.
 **No Cytoscape Web on your machine?** Use the shared development host:
 
 \`\`\`bash
-npx cross-env CYWEB_DEV_HOST=https://dev1.ndexbio.org/cytoscape npm run dev
+npx cross-env CYWEB_DEV_HOST=${SHARED_HOST_URL} npm run dev
 \`\`\`
 
 The link then opens that host, and this app is still served from your machine.
