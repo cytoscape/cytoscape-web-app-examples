@@ -93,20 +93,17 @@ describe('resolveDevHost — with the environment variable', () => {
   })
 })
 
-describe('resolveDevHost — local network permission', () => {
-  // Measured in Chrome: a page on a public origin loading from localhost is a
-  // public-to-loopback request and is blocked until the user allows it.
-  it('is needed for an off-loopback host', () => {
-    expect(resolveDevHost({}, env(DEV1)).needsLocalNetworkPermission).toBe(true)
-  })
-
-  // Loopback to loopback crosses no boundary, so the browser asks nothing.
-  it.each(['http://localhost:5500', 'http://127.0.0.1:5500'])(
-    'is not needed for %s',
+// Decides whether the browser has to ask for permission, and how JSX is compiled.
+describe('resolveDevHost — whether the host is on this machine', () => {
+  it.each(['http://localhost:5500', 'http://127.0.0.1:5500', 'http://[::1]:5500'])(
+    'is true for %s',
     (url) => {
-      expect(
-        resolveDevHost({ devHostPageUrl: url }, noEnv).needsLocalNetworkPermission,
-      ).toBe(false)
+      expect(resolveDevHost({ devHostPageUrl: url }, noEnv).isLoopback).toBe(true)
     },
   )
+
+  // The second one is a colleague's dev server on the local network.
+  it.each([DEV1, 'http://192.168.1.20:5500'])('is false for %s', (url) => {
+    expect(resolveDevHost({}, env(url)).isLoopback).toBe(false)
+  })
 })

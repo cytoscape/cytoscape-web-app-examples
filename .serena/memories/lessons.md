@@ -55,6 +55,9 @@ Shared lessons learned across agent sessions. Update this file after corrections
 - **The federation plugin warns that `@emotion/styled` "is not installed locally"** for an app whose dev server starts outside a workspace. The package has only a default export, which the plugin takes for a missing package; it does not affect the app.
 - **Clearing a directory named by a shell variable:** Claude Code's safety check refuses `rm -f $S/*` outright (an unset `S` would make it `/*`), and the whole command line does not run. Write `"${S:?}"/*`, or use a fresh directory.
 - **Validate orchestration JavaScript delimiters:** when wrapping a single tool call in `functions.exec`, check the closing `});` before execution; an extra parenthesis can fail an otherwise completed plan update.
+- **What a Vite dev server makes of JSX does not run in a production host.** Fast Refresh needs a preamble only a dev-served page has, and production React has no `jsxDEV`. `server.hmr: false` with `oxc.jsx.development: false` fixes it; `app-runtime` 0.4.2 sets both for a host off loopback. `oxc.jsx.refresh: false` does nothing, because `@vitejs/plugin-react` sets that field itself. An audit that tried only that one published "no setting helps", which was wrong: before writing that nothing works, read how the plugin decides.
+- **"The app loads" is not "the panel renders".** dev1 was recorded as verified end to end while no React component ran there. Open the panel, then reload the host: the second load failed too, for a different reason.
+- **Closing a Vite dev server that is still looking for dependencies can hang.** In a test, pass `optimizeDeps: { noDiscovery: true }`, or await `server.environments.client.waitForRequestsIdle()` first. Give it a root from `realpathSync.native`, or Vite takes the files for outside the root (`packages/app-runtime/test/sharedHostJsx.test.ts`).
 
 ## File Update Checklist (when host API changes)
 

@@ -30,15 +30,13 @@ export interface ResolvedDevHost {
   /** True when {@link DEV_HOST_ENV} chose the host rather than the config. */
   readonly fromEnv: boolean
   /**
-   * True when the host is not on loopback, and the browser will therefore ask
-   * permission before it may reach this app.
+   * True when the host runs on this machine.
    *
-   * A page on a public origin loading a subresource from `localhost` is a
-   * public-to-loopback request, which Chrome refuses until the user allows it.
-   * A host that is itself on localhost never crosses that boundary, so the
-   * warning would be noise.
+   * Two things follow when it does not: the browser asks for permission before
+   * the host may reach this app (see `cywebDevInstall`), and JSX has to be
+   * compiled for a production page (see `sharedHostJsx`).
    */
-  readonly needsLocalNetworkPermission: boolean
+  readonly isLoopback: boolean
 }
 
 const LOOPBACK_HOSTNAMES = new Set(['localhost', '127.0.0.1', '[::1]', '::1'])
@@ -118,6 +116,6 @@ export const resolveDevHost = (
     pageUrl,
     remoteEntryUrl,
     fromEnv,
-    needsLocalNetworkPermission: !LOOPBACK_HOSTNAMES.has(parsed.hostname),
+    isLoopback: LOOPBACK_HOSTNAMES.has(parsed.hostname),
   }
 }

@@ -91,8 +91,7 @@ checkout), open that link, and confirm the install. The app is on as soon as you
 confirm; **Apps → Manage Apps...** lists it, with a switch to turn it off.
 
 **Or skip the host checkout** and develop against the shared staging host, with
-your app still on `localhost`. This works for an app without JSX, such as the
-`menu` and `non-react` templates:
+your app still on `localhost`:
 
 ```bash
 CYWEB_DEV_HOST=https://dev1.ndexbio.org/cytoscape npm run dev
@@ -103,15 +102,13 @@ reach your own machine — click **Allow**; see
 [getting-started §5d](guides/getting-started.md#5d-develop-against-a-shared-host)
 for what that prompt says and what to do if you have already dismissed it.
 
-> **Needs `@cytoscape-web/app-runtime` 0.2.0 or newer.** `0.1.0` ignores the
-> variable *silently* — the banner still names `localhost:5500` and the app
-> still loads the local host, which is the only tell.
-
-> **Panels, and dialogs written in JSX, need a local host for now.** dev1 is a
-> production build of the host, and React components served by `npm run dev` do
-> not run in it: a panel shows "Plugin unavailable". A built and deployed app is
-> not affected.
-> [What you see, and why](guides/troubleshooting.md#a-shared-host-shows-plugin-unavailable-or-cant-detect-preamble).
+> **Needs `@cytoscape-web/app-runtime` 0.4.2 or newer**; update an older project
+> with `npm update @cytoscape-web/app-runtime`. With 0.2.0 to 0.4.1, React
+> components do not run on a shared host, and a panel shows "Plugin unavailable"
+> ([why, and a fix without updating](guides/troubleshooting.md#a-shared-host-shows-plugin-unavailable-or-cant-detect-preamble)).
+> `0.1.0` ignores the variable *silently* — the banner still names
+> `localhost:5500` and the app still loads the local host, which is the only
+> tell.
 
 **Nothing in the host repository is edited.** Your dev server serves a one-entry
 app manifest at `/cyweb-app.json`, generated from your `package.json` on every

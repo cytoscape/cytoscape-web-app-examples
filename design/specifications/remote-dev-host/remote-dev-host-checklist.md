@@ -31,6 +31,11 @@
 > than the workspace: `npm create cytoscape-app` → dev1 install link → the app
 > loads in dev1.
 >
+> **Correction, 2026-12-24.** That check ended once the app had loaded. React
+> components served by `npm run dev` do not run on dev1, which is a production
+> build, so a panel shows "Plugin unavailable". Fixed in `app-runtime` 0.4.2; see
+> H-5 in [the roadmap](../developer-onboarding/developer-onboarding-roadmap.md).
+>
 > Outstanding: Phase 3's release note, the two Phase 1 holds, and Phase 7., on branch `feat/remote-dev-host`
 > in both repositories. The host now has the opt-in, honours it at every install
 > gate, and no longer loads catalog entries unchecked, and a dev server can be

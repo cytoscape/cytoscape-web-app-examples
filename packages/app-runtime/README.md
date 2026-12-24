@@ -144,7 +144,7 @@ The dev server then prints an install link for that host instead of the local
 one, and the app loads the host's `remoteEntry.js` from there. Nothing in your
 committed config changes, so there is nothing to remember to undo.
 
-Two notes for a host that is not on `localhost`:
+Three notes for a host that is not on `localhost`:
 
 - **The browser will ask permission the first time**, wording it as "access
   other apps and services on this device" — that device is your own machine, and
@@ -155,6 +155,12 @@ Two notes for a host that is not on `localhost`:
 - **The host must permit it.** Loading an app from a developer's `localhost` is
   something a deployment opts into, so this works against a host configured for
   it. A host that has not opted in refuses the install and says so.
+- **JSX is compiled for a production page** (from 0.4.2), because a deployed host
+  is a production build and cannot run what a Vite dev server makes of JSX by
+  default. For such a session the SDK sets `server.hmr: false` and
+  `oxc.jsx.development: false`, whatever your config says. A production build
+  served on `localhost` is taken for a development host, so set the two yourself
+  there, through the `vite` option.
 
 The variable is refused rather than ignored when it cannot mean anything: a
 value that is not an absolute `http(s)` URL fails the build, as does combining
