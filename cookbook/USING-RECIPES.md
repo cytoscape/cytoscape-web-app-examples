@@ -14,7 +14,7 @@ column lists them: "heat map" and "color by score" both lead to
 `style/color-nodes-by-numeric-column`.
 
 If no recipe fits, do not adapt one by guessing. Read the
-[API reference](https://github.com/cytoscape/cytoscape-web/blob/development/src/app-api/api_docs/Api.md)
+[API reference](https://github.com/cytoscape/cytoscape-web/blob/v1.1.1/src/app-api/api_docs/Api.md)
 and let the type checker tell you what exists.
 
 ## 2. Copy it into your app

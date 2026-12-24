@@ -6,15 +6,18 @@ Common issues and solutions for Cytoscape Web app developers.
 
 ## Build & Configuration Errors
 
-### "Module not found: Can't resolve 'cyweb/...'"
+### "Cannot find module 'cyweb/…' or its corresponding type declarations"
 
-**Cause:** Missing Module Federation type declarations.
+The same error (TS2307) can name `virtual:cyweb-app-meta`.
 
-**Fix:** Install the type package and reference its declarations file from
-your `tsconfig.json`:
+**Cause:** TypeScript does not see the declarations of the `cyweb/*` modules, or
+of the module your app's identity comes from. A project made by the scaffolder
+is set up already.
+
+**Fix:** Install both packages and list both in your `tsconfig.json`:
 
 ```bash
-npm install --save-dev @cytoscape-web/api-types
+npm install --save-dev @cytoscape-web/api-types @cytoscape-web/app-runtime
 ```
 
 ```jsonc
@@ -22,41 +25,38 @@ npm install --save-dev @cytoscape-web/api-types
   "include": ["src/**/*"],
   "compilerOptions": {
     "moduleResolution": "bundler",
-    "types": ["@cytoscape-web/api-types"]
+    "types": ["@cytoscape-web/api-types", "@cytoscape-web/app-runtime/meta"]
   }
 }
 ```
 
-Listing the package in `types` is what pulls in its ambient `cyweb/*`
-declarations. Do **not** set `typeRoots`: the examples used to point it at
-`./node_modules/@types`, a directory that does not exist in a workspace, and
-setting it suppresses the default lookup that would have found the types. See
-any of the example apps' `tsconfig.json` for a working reference.
+Listing them in `types` is what pulls in their ambient declarations: `cyweb/*`
+from the first, `virtual:cyweb-app-meta` from the second. Do **not** set
+`typeRoots`: the examples used to point it at `./node_modules/@types`, a
+directory that does not exist in a workspace, and setting it suppresses the
+default lookup that would have found the types. See any of the example apps'
+`tsconfig.json` for a working reference.
 
-### "Shared module is not available for eager consumption"
+### "The bundle at … exports no AppConfig"
 
-**Cause:** Your app's entry point is not wrapped for async loading.
+**Cause:** `src/index.ts` has no default export. A common way to get there is an
+async bootstrap file, `import('./bootstrap')`: the usual fix for Webpack's "Shared
+module is not available for eager consumption". These apps are built with Vite,
+do not have that problem, and lose their default export to that fix.
 
-**Fix:** Create an async bootstrap file:
+**Fix:** `src/index.ts` is one line, and needs no bootstrap file:
 
 ```typescript
-// src/index.ts
-import('./bootstrap')
-
-// src/bootstrap.ts
-import { MyApp } from './MyApp'
-export default MyApp
+export { MyApp as default } from './MyApp'
 ```
 
-Or use the pattern from `project-template` where `src/index.ts` does
-`export default MyApp` and the bundler handles the async boundary.
-
-### Host dev server shows "Container missing" or blank panel
+### "The bundle declares the id … but the catalog lists …"
 
 **Cause:** The federation container name, your `CyApp.id` and the id the host
 registered are not the same string. The host refuses to load an app whose
-`CyApp.id` does not match the id it registered, and says so only in a
-debug-gated console warning.
+`CyApp.id` does not match the id it registered. If several apps fail at once, the
+message only counts them ("2 apps failed to load"); **Apps → Manage Apps...**
+shows the reason for each.
 
 **Fix:** They come from one place — the `cyweb` block in `package.json`:
 
@@ -75,7 +75,8 @@ they disagree, something is not reading it:
 
 ### The app "loads" but nothing happens, and there is no error
 
-**Cause:** the `cyweb` remote is missing `type: 'module'`.
+**Cause:** the `cyweb` remote is missing `type: 'module'`. `defineCyWebApp` sets
+it, so this happens only with a `federation()` block written by hand.
 
 The host is a Vite build and emits an **ESM** `remoteEntry.js`. The plugin's
 default remote type is `'var'` — a Webpack-style global — and against an ESM
@@ -83,7 +84,8 @@ entry that resolves **no exports at all**. The runtime finds no `init`/`get`,
 the remote never registers, and nothing throws. This is the least legible
 failure in the whole setup, which is why the build verifier checks for it.
 
-**Fix:** use the object form, not the string shorthand:
+**Fix:** use `defineCyWebApp`. If you must keep your own block, use the object
+form, not the string shorthand:
 
 ```typescript
 remotes: {
@@ -97,7 +99,7 @@ remotes: {
 }
 ```
 
-`npm run verify:federation` asserts this against the built output.
+`npm run build && npx cyweb-app verify` asserts this against the built output.
 
 ### "This app must be loaded by Cytoscape Web: window.__CYWEB_HOST__ is missing or invalid"
 
@@ -180,6 +182,28 @@ No server header fixes this: the request is stopped before it is sent, so CORS
 headers on your dev server have nothing to answer. See
 [getting-started §5d](getting-started.md#5d-develop-against-a-shared-host).
 
+### A shared host shows "Plugin unavailable" or "can't detect preamble"
+
+You see one of these on a shared host such as
+`https://dev1.ndexbio.org/cytoscape`, with your app served by `npm run dev`:
+
+| Message | When |
+| --- | --- |
+| `Plugin unavailable (myApp / right-panel)` in place of your panel | the first time the panel opens |
+| `Could not load "My App". Could not fetch http://localhost:6001/remoteEntry.js (…)`, with `@vitejs/plugin-react can't detect preamble` or `Remote container initialization failed` in the brackets | when you install the app, if a file that your entry imports directly has JSX, such as a dialog body; or when you reload the host after opening a panel |
+
+**Cause:** a shared host is a production build. What a Vite dev server serves for
+JSX needs a setup script (the "preamble") and the development parts of React, and
+only a host started with `npm run dev` has them. Your code is not at fault, and
+allowing local-network access does not change it.
+
+**Fix:** use [a host on your machine](getting-started.md#5-install-into-a-local-host)
+for anything with JSX. `@cytoscape-web/app-runtime` 0.4.1 has no setting that
+helps. A built and deployed app does run on a shared host and in production.
+
+On a host of your own, "Plugin unavailable" means what it says there:
+[your component threw](#panel-renders-but-shows-error-boundary-fallback).
+
 ### "Cannot assign to read only property '_status'"
 
 **Cause:** A `React.lazy()` component was stored in an Immer-managed
@@ -246,7 +270,7 @@ resources: [
 2. **Wrong targetTypes** — If you register with `targetTypes: ['node']`,
    the item only appears when right-clicking a node, not an edge or canvas.
 
-3. **Empty label** — `addContextMenuItem` returns `fail(InvalidInput)` if
+3. **Empty label** — `addContextMenuItem` fails with `APP9` (invalid input) if
    the label is empty. Check the return value.
 
 ### Menu item registration fails with `APP9`
@@ -337,10 +361,11 @@ stale copy.
 no longer does.
 
 `vite dev` compiles in `http://localhost:5500/remoteEntry.js` as a developer
-convenience, and `vite build` compiles in a sentinel that the host's published
-descriptor replaces at runtime. The same production artifact therefore works
-against production, a staging host, or a colleague's machine — switching hosts
-means loading the app from a different host, not rebuilding it.
+convenience, or the host you name in `CYWEB_DEV_HOST`. `vite build` compiles in a
+sentinel that the host's published descriptor replaces at runtime. The same
+production artifact therefore works against production, a staging host, or a
+colleague's machine — switching hosts means loading the app from a different
+host, not rebuilding it.
 
 <details>
 <summary>The old, removed approach</summary>
@@ -368,9 +393,11 @@ error codes and messages:
 const result = apis.element.getNode(networkId, nodeId)
 if (!result.success) {
   console.error('API error:', result.error)
-  // { code: 'NODE_NOT_FOUND', message: 'Node xyz not found in network abc' }
+  // { code: 'GL1', severity: 'error', message: 'Node xyz does not exist' }
 }
 ```
+
+[Error Codes](./architecture-overview.md#error-codes) says what the codes mean.
 
 ### Hot reload not working for plugin changes
 
@@ -403,8 +430,8 @@ Import from the **root barrel** as shown — never `@mui/material/Button`. A
 subpath import misses the share key and bundles MUI into your app.
 
 `@mui/material` belongs in `devDependencies` and `peerDependencies`, never
-`dependencies`, and it must appear in the `shared` block of your
-`vite.config.ts` with `import: false`.
+`dependencies`. `defineCyWebApp` already shares it, so there is nothing to add to
+`vite.config.ts`.
 
 ### Can I use other UI libraries (e.g. Chakra UI)?
 
@@ -432,18 +459,20 @@ cd cytoscape-web && npm run dev  # port 5500
 
 ### Can I publish my app to npm?
 
-Apps are loaded via Module Federation at runtime, not installed via npm.
-To deploy, host your `remoteEntry.js` on a static server (Netlify, S3,
-etc.) and have its URL listed in the deployment's curated `apps.json`. That
-list belongs to whoever runs the deployment, and from Cytoscape Web 1.1.1 every
-app in it is on by default for every user. For the public site, see
+Apps are loaded via Module Federation at runtime, not installed via npm. For the
+public site, submit yours to the App Store, which hosts it for you: see
 [Publishing to the public Cytoscape Web site](../README.md#publishing-to-the-public-cytoscape-web-site).
+
+For a Cytoscape Web that you or your institution runs, host the contents of
+`dist/` on a static server (Netlify, S3, etc.) and have the URL of its
+`remoteEntry.js` listed in that deployment's `apps.json`. The list belongs to
+whoever runs the deployment, and from Cytoscape Web 1.1.1 every app in it is on
+by default for every user.
 
 ### What TypeScript version should I use?
 
-Use the same TypeScript version as the host (currently 5.x). The
-`@cytoscape-web/api-types` package is built with the host's TypeScript
-version.
+The one your project was created with (5.9). It does not have to match the
+host's: `@cytoscape-web/api-types` is plain declaration files.
 
 ### How do I test my app without the host?
 
