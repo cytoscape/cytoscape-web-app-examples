@@ -430,7 +430,7 @@ CYWEB_DEV_HOST=https://dev1.ndexbio.org/cytoscape npm run dev
 
 > **Use `@cytoscape-web/app-runtime` 0.4.2 or newer.**
 > `npm ls @cytoscape-web/app-runtime` prints your version, and
-> `npm update @cytoscape-web/app-runtime` updates it.
+> `npm install --save-dev "@cytoscape-web/app-runtime@^0.4.2"` updates it.
 >
 > - **0.2.0 to 0.4.1** cannot run React components on a shared host. A panel
 >   shows "Plugin unavailable", and after that the app no longer loads.

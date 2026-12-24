@@ -103,8 +103,9 @@ reach your own machine — click **Allow**; see
 for what that prompt says and what to do if you have already dismissed it.
 
 > **Needs `@cytoscape-web/app-runtime` 0.4.2 or newer**; update an older project
-> with `npm update @cytoscape-web/app-runtime`. With 0.2.0 to 0.4.1, React
-> components do not run on a shared host, and a panel shows "Plugin unavailable"
+> with `npm install --save-dev "@cytoscape-web/app-runtime@^0.4.2"`. With 0.2.0
+> to 0.4.1, React components do not run on a shared host, and a panel shows
+> "Plugin unavailable"
 > ([why, and a fix without updating](guides/troubleshooting.md#a-shared-host-shows-plugin-unavailable-or-cant-detect-preamble)).
 > `0.1.0` ignores the variable *silently* — the banner still names
 > `localhost:5500` and the app still loads the local host, which is the only

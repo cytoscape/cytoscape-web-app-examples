@@ -202,7 +202,7 @@ fault, and allowing local-network access does not change it.
 page when the host is not on your machine:
 
 ```bash
-npm update @cytoscape-web/app-runtime
+npm install --save-dev "@cytoscape-web/app-runtime@^0.4.2"
 npm ls @cytoscape-web/app-runtime     # 0.4.2 or newer
 ```
 
