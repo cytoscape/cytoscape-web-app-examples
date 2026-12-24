@@ -462,6 +462,29 @@ After changing your plugin code:
 You never rebuild or restart the *host* for an app change, which is the part
 that matters; only the page reload.
 
+### `npm audit` reports a critical advisory in `vite`
+
+**Cause:** A project made by `create-cytoscape-app` 0.4.5 or older has Vite
+8.0.13. A request to its dev server can run code on your machine
+([GHSA-p4f5-76q4-ffq7](https://github.com/advisories/GHSA-p4f5-76q4-ffq7)). The
+server listens on `localhost`, so another machine cannot send one. A web page
+can, if the browser lets its site reach your machine. Chrome asks you first, with
+"access other apps and services on this device".
+
+**Fix:** Update Vite together with the SDK:
+
+```bash
+npm install --save-dev "@cytoscape-web/app-runtime@^0.4.3" "vite@~8.3.8"
+```
+
+Do not update `vite` alone: `@cytoscape-web/app-runtime` 0.4.2 and older accept
+only 8.0.13. npm then installs the new Vite with no more than a warning, and the
+next `npm ci` fails with `ERESOLVE`.
+
+Afterwards `npm audit` still lists `undici`, `adm-zip`, `ws` and others. They
+come with the federation plugin, whose version has to match the host's. They are
+build tools, and no part of the app you publish.
+
 ---
 
 ## FAQ
