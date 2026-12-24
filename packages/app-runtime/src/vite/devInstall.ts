@@ -83,13 +83,14 @@ export const cywebDevInstall = (
       // link they do not recognise is the first sign of that.
       const where = host.fromEnv ? ` (${DEV_HOST_ENV})` : ''
 
-      // Only when the host is off-loopback. A localhost host reaching a
-      // localhost app never crosses an address-space boundary, so the browser
-      // asks nothing and the note would be noise on the common path.
-      const permissionNote = host.needsLocalNetworkPermission
-        ? `\n  The browser will ask this host for permission to "access other apps\n` +
+      // Only when the host is off-loopback. A page on a public origin loading
+      // from `localhost` is a public-to-loopback request, which Chrome refuses
+      // until the user allows it. A host that is itself on localhost never
+      // crosses that boundary, so the note would be noise on the common path.
+      const permissionNote = host.isLoopback
+        ? ''
+        : `\n  The browser will ask this host for permission to "access other apps\n` +
           `  and services on this device" — that is this dev server. Click Allow.\n`
-        : ''
 
       server.config.logger.info(
         `\n  Cytoscape Web app ${meta.id} — ${origin}\n` +

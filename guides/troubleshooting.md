@@ -185,7 +185,8 @@ headers on your dev server have nothing to answer. See
 ### A shared host shows "Plugin unavailable" or "can't detect preamble"
 
 You see one of these on a shared host such as
-`https://dev1.ndexbio.org/cytoscape`, with your app served by `npm run dev`:
+`https://dev1.ndexbio.org/cytoscape`, with your app served by `npm run dev` and
+`@cytoscape-web/app-runtime` 0.4.1 or older:
 
 | Message | When |
 | --- | --- |
@@ -193,15 +194,39 @@ You see one of these on a shared host such as
 | `Could not load "My App". Could not fetch http://localhost:6001/remoteEntry.js (…)`, with `@vitejs/plugin-react can't detect preamble` or `Remote container initialization failed` in the brackets | when you install the app, if a file that your entry imports directly has JSX, such as a dialog body; or when you reload the host after opening a panel |
 
 **Cause:** a shared host is a production build. What a Vite dev server serves for
-JSX needs a setup script (the "preamble") and the development parts of React, and
-only a host started with `npm run dev` has them. Your code is not at fault, and
-allowing local-network access does not change it.
+JSX by default needs a setup script (the "preamble") and the development parts of
+React, and only a host started with `npm run dev` has them. Your code is not at
+fault, and allowing local-network access does not change it.
 
-**Fix:** use [a host on your machine](getting-started.md#5-install-into-a-local-host)
-for anything with JSX. `@cytoscape-web/app-runtime` 0.4.1 has no setting that
-helps. A built and deployed app does run on a shared host and in production.
+**Fix:** update the SDK. From 0.4.2, `npm run dev` compiles JSX for a production
+page when the host is not on your machine:
 
-On a host of your own, "Plugin unavailable" means what it says there:
+```bash
+npm install --save-dev "@cytoscape-web/app-runtime@^0.4.2"
+npm ls @cytoscape-web/app-runtime     # 0.4.2 or newer
+```
+
+Then restart `npm run dev` and reload the host page.
+
+To stay on an older version, set the same two options yourself. Both are needed:
+
+```ts
+// vite.config.ts
+import { defineCyWebApp } from '@cytoscape-web/app-runtime/vite'
+
+export default defineCyWebApp(import.meta.url, {
+  vite: {
+    server: { hmr: false },
+    oxc: { jsx: { development: false } },
+  },
+})
+```
+
+**On `localhost`:** a production build of the host on your own machine, for
+example one served with `vite preview`, shows the same messages with any version
+of the SDK, which takes a host on `localhost` for a development one. Set the two
+options there as well. If the host was started with `npm run dev`, "Plugin
+unavailable" means what it says:
 [your component threw](#panel-renders-but-shows-error-boundary-fallback).
 
 ### "Cannot assign to read only property '_status'"

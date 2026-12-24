@@ -421,31 +421,24 @@ silent blank panel.
 
 ## 5d. Develop Against a Shared Host
 
-If your app has no JSX, you can point your dev server at dev1 and skip running a
-host altogether. Your app stays on `localhost`; only the host is remote.
+You can point your dev server at dev1 and skip running a host altogether. Your
+app stays on `localhost`; only the host is remote.
 
 ```bash
 CYWEB_DEV_HOST=https://dev1.ndexbio.org/cytoscape npm run dev
 ```
 
-**React components do not run on dev1 from a dev server yet**
-(`@cytoscape-web/app-runtime` 0.4.1). dev1 is a production build of the host, and
-what `npm run dev` serves for a component expects a development build:
-
-| Your app | On dev1 |
-| --- | --- |
-| has no JSX: menu actions, layouts, event listeners | works |
-| loads a panel with `lazy(() => import(…))` | installs, but the panel shows "Plugin unavailable", and after that a reload of the host no longer loads the app |
-| has JSX in a file that `MyApp.tsx` imports directly, such as a dialog body in `menuActions.tsx` | does not load |
-
-For anything with a UI of its own, which includes the default `panel` template,
-run a host on your machine (§5 and §6). A built and deployed app is not affected.
-[Troubleshooting](./troubleshooting.md#a-shared-host-shows-plugin-unavailable-or-cant-detect-preamble)
-lists the messages.
-
-> **Requires `@cytoscape-web/app-runtime` 0.2.0 or newer.** `0.1.0` ignores the
-> variable *silently*: no error, the banner just still names `localhost:5500`.
-> If that is what you see, check the version rather than the spelling.
+> **Use `@cytoscape-web/app-runtime` 0.4.2 or newer.**
+> `npm ls @cytoscape-web/app-runtime` prints your version, and
+> `npm install --save-dev "@cytoscape-web/app-runtime@^0.4.2"` updates it.
+>
+> - **0.2.0 to 0.4.1** cannot run React components on a shared host. A panel
+>   shows "Plugin unavailable", and after that the app no longer loads.
+>   [Troubleshooting](./troubleshooting.md#a-shared-host-shows-plugin-unavailable-or-cant-detect-preamble)
+>   has two options that fix this without an update.
+> - **0.1.0** ignores the variable *silently*: no error, the banner just still
+>   names `localhost:5500`. If that is what you see, check the version rather
+>   than the spelling.
 
 The banner then prints an install link for that host instead of the local one:
 
@@ -535,8 +528,8 @@ cd my-app && npm run dev
 Then open the install link your app printed (step 5). Your panel appears in the
 right-side panel area, and your menu item under the **Apps** dropdown.
 
-> For an app without JSX, one terminal is enough: use a shared host instead of
-> the first one — see §5d.
+> One terminal is enough if you use a shared host instead of the first one: see
+> §5d.
 
 > Reloading the host page picks up app changes; Vite's HMR does not cross the
 > federation boundary.
