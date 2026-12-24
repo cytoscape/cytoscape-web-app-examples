@@ -48,8 +48,9 @@ export const HOST_SINGLETONS: Readonly<Record<string, string>> = {
 //
 // Not `^0.4.0`: the generated README and AGENTS.md send people without a local
 // host to dev1, where a panel does not render with 0.4.1. pnpm 12 holds back a
-// new release by default, and resolved `^0.4.0` to that one.
-export const SDK_VERSION = '^0.4.2'
+// new release by default, and resolved `^0.4.0` to that one. Not `^0.4.2`
+// either: 0.4.2 accepts Vite 8.0.13 only, and `VITE_VERSION` is newer.
+export const SDK_VERSION = '^0.4.3'
 
 /**
  * Sets `CYWEB_APP_ZIP` for the `build:zip` script.
@@ -70,6 +71,16 @@ export const CROSS_ENV_VERSION = '^10.1.0'
  * dependency is declared where the script lives.
  */
 export const ADM_ZIP_VERSION = '^0.5.10'
+
+/**
+ * The Vite a generated project builds and serves with.
+ *
+ * `~`, so a new project gets the patch releases of the line this SDK was tested
+ * with: Vite puts its security fixes into older lines too. Pinned to one
+ * version, every new project showed a critical advisory until the next release
+ * of this package (GHSA-p4f5-76q4-ffq7).
+ */
+export const VITE_VERSION = '~8.3.8'
 export const TEMPLATES = ['panel', 'menu', 'context-menu', 'non-react', 'full'] as const
 export type Template = (typeof TEMPLATES)[number]
 
@@ -384,7 +395,7 @@ const packageJsonFor = (spec: ScaffoldSpec): string => {
         '@types/react': '^18.3.5',
         ...(react ? { '@types/react-dom': '^18.3.0', '@vitejs/plugin-react': '^5.0.0' } : {}),
         typescript: '^5.6.2',
-        vite: '8.0.13',
+        vite: VITE_VERSION,
         vitest: '^4.1.8',
       },
     },

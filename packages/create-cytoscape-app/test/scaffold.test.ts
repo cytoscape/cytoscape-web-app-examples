@@ -269,6 +269,29 @@ describe('SDK_VERSION', () => {
   })
 })
 
+describe('the build tools of a generated project', () => {
+  const read = (path: string): any =>
+    JSON.parse(readFileSync(join(__dirname, '../../..', path), 'utf8'))
+
+  // The scaffolder holds copies of these. Left behind, a new project would
+  // build with versions that nothing in this repository is tested with.
+  it.each(['vite', '@module-federation/vite'])(
+    'are the ones this repository uses: %s',
+    (name) => {
+      const s = spec()
+      scaffold(s, fileURLToPath(new URL('../templates', import.meta.url)))
+      const generated = JSON.parse(
+        readFileSync(join(s.targetDir, 'package.json'), 'utf8'),
+      )
+
+      for (const path of ['project-template', 'packages/app-runtime']) {
+        const { devDependencies } = read(`${path}/package.json`)
+        expect(generated.devDependencies[name], path).toBe(devDependencies[name])
+      }
+    },
+  )
+})
+
 describe('build:zip', () => {
   const templatesRoot = fileURLToPath(new URL('../templates', import.meta.url))
   const generated = (): any => {

@@ -35,14 +35,14 @@ Then, in one worktree at a time (both use port 5500):
 
 ```bash
 npm ci
-npx vite --host        # http://localhost:5500
+npx vite               # http://localhost:5500
 ```
 
 - **Node 24.22.1 or later.** 1.1.1 requires it and both tags set
   `engine-strict`. If your Node is pinned lower, for example by a `mise.toml`:
   `mise exec node@24.22.1 -- npm ci`, and the same prefix for `npx vite`.
-- **`npx vite --host`, not `npm run dev`.** The script also opens a browser
-  window.
+- **`npx vite`, not `npm run dev`.** The script also opens a browser window,
+  and lets other machines on your network reach the server.
 - **Start from a clean checkout.** A dev server serves uncommitted changes
   too, and the commit the runner records does not show them.
 - The example apps' dev servers may be running or not. It makes no
