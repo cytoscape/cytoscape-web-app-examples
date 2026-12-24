@@ -428,6 +428,12 @@ app stays on `localhost`; only the host is remote.
 CYWEB_DEV_HOST=https://dev1.ndexbio.org/cytoscape npm run dev
 ```
 
+That form is for a Unix shell. This one works in every shell, Windows included:
+
+```bash
+npx cross-env CYWEB_DEV_HOST=https://dev1.ndexbio.org/cytoscape npm run dev
+```
+
 > **Use `@cytoscape-web/app-runtime` 0.4.2 or newer.**
 > `npm ls @cytoscape-web/app-runtime` prints your version, and
 > `npm install --save-dev "@cytoscape-web/app-runtime@^0.4.2"` updates it.

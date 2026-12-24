@@ -741,7 +741,8 @@ _Design: §3, §4.1_
       only taking the zip off the default build is in scope here (§4.9)
 - [ ] **`@cytoscape-web/app-test`** — the mock host. The scaffolder's smoke test
       is deliberately independent of it
-- [ ] **`AGENTS.md` content** — the scaffolder emits a placeholder; E-1c fills it
+- [x] **`AGENTS.md` content** — the scaffolder emitted a placeholder until E-1c
+      filled it (2026-12-24)
 - [x] **Import allowlist** — decided **out** in Phase 0 (§9 D-2). Not deferred:
       dropped. The deprecation signal it was reaching for belongs in the type
       declarations (roadmap B-1)

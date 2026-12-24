@@ -37,6 +37,30 @@ directory that does not exist in a workspace, and setting it suppresses the
 default lookup that would have found the types. See any of the example apps'
 `tsconfig.json` for a working reference.
 
+### "Cannot find package 'cyweb/…'" in `npm test`
+
+**Cause:** The `cyweb/*` modules exist only in a running host, and a test has
+none. The generated test loads `src/index.ts` with every file it imports, and
+one of them imports a `cyweb/*` hook. Usually that is the body of a dialog,
+imported at the top of `src/menuActions.tsx`. The app builds, and works in the
+host.
+
+**Fix:** Load the component with `lazy`, as a panel is. The host shows a spinner
+until it is there:
+
+```tsx
+import { lazy } from 'react'
+
+const ExportForm = lazy(() => import('./components/ExportForm'))
+```
+
+Or do without the hook: pass the component the `apis` that `onClick` receives.
+
+If the package is `cyweb/ApiTypes`, use `import type`, and write a value out as
+the types spell it: `'nodeBackgroundColor'`, not
+`VisualPropertyName.NodeBackgroundColor`. The imported value would fail in the
+host too, if `mount()` used it: it is not loaded yet at that point.
+
 ### "The bundle at … exports no AppConfig"
 
 **Cause:** `src/index.ts` has no default export. A common way to get there is an

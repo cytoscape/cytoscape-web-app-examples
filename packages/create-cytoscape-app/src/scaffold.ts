@@ -45,7 +45,11 @@ export const HOST_SINGLETONS: Readonly<Record<string, string>> = {
 // the stability an exact pin gives nor the breadth a caret suggests — so a
 // preview says what it means. `SDK_VERSION`'s test enforces whichever rule the
 // runtime's own version calls for.
-export const SDK_VERSION = '^0.4.0'
+//
+// Not `^0.4.0`: the generated README and AGENTS.md send people without a local
+// host to dev1, where a panel does not render with 0.4.1. pnpm 12 holds back a
+// new release by default, and resolved `^0.4.0` to that one.
+export const SDK_VERSION = '^0.4.2'
 
 /**
  * Sets `CYWEB_APP_ZIP` for the `build:zip` script.
@@ -389,6 +393,13 @@ const packageJsonFor = (spec: ScaffoldSpec): string => {
   )}\n`
 }
 
+// `main`, the released branch: a generated project outlives the state of
+// `development` it was made from.
+const REPOSITORY_FILES =
+  'https://github.com/cytoscape/cytoscape-web-app-examples/blob/main'
+const GUIDE_URL = `${REPOSITORY_FILES}/guides/getting-started.md`
+const COOKBOOK_URL = `${REPOSITORY_FILES}/cookbook/README.md`
+
 const READMEFor = (spec: ScaffoldSpec): string => `# ${spec.displayName}
 
 A [Cytoscape Web](https://web.cytoscape.org) app.
@@ -399,9 +410,28 @@ A [Cytoscape Web](https://web.cytoscape.org) app.
 npm run dev
 \`\`\`
 
-The dev server prints a link that installs this app into a running local host —
-no file in the host repository has to be edited. Start the host separately
-(\`npm run dev\` in a \`cytoscape-web\` checkout), open the link, and confirm.
+The dev server prints a link that installs this app into a Cytoscape Web running
+on your machine, the *host*. Start the host separately (\`npm run dev\` in a
+checkout of [cytoscape-web](https://github.com/cytoscape/cytoscape-web)), open
+the link, and confirm. No file in that checkout has to be edited.
+
+**No Cytoscape Web on your machine?** Use the shared development host:
+
+\`\`\`bash
+npx cross-env CYWEB_DEV_HOST=https://dev1.ndexbio.org/cytoscape npm run dev
+\`\`\`
+
+The link then opens that host, and this app is still served from your machine.
+The browser asks once whether the site may "access other apps and services on
+this device". That is your dev server: click **Allow**.
+
+Either way, reload the host's page after a change: there is no hot reload inside
+the host.
+
+More to read:
+
+- [Developer guide](${GUIDE_URL}): from here to a published app
+- [Cookbook](${COOKBOOK_URL}): one recipe per task
 
 ## Identity
 
@@ -428,7 +458,7 @@ the ESM remote shape, the production sentinel, the registered runtime plugin and
 the shared singletons. Every one of them looks correct in a config file when it
 is wrong, which is why it checks the artifact instead.
 
-## Before you submit to the App Store
+## Publish on the App Store
 
 \`\`\`bash
 npm run build:zip
@@ -439,20 +469,29 @@ writes \`${spec.id}-<version>.zip\` next to \`package.json\`, with a generated
 metadata. That file is derived from \`package.json\` — never edit it, and never
 commit one.
 
-The Store reads what \`package.json\` declares, so fill these in before you
-submit. Packaging warns about each one it does not find, and none of them is
+Fill in these fields of \`package.json\` before you submit; they go into the
+manifest. Packaging warns about each one it does not find, and none of them is
 required to build or run:
 
 | \`package.json\` field | Becomes |
 | --- | --- |
-| \`author\` | the public author name — a display name only, never an email |
-| \`license\` | the licence shown on the listing |
+| \`author\` | the author name — a display name only, never an email |
+| \`license\` | the licence |
 | \`repository\` | the source link; the object form's \`directory\` is kept for monorepos |
 | \`homepage\` | the project's own page |
 | \`cyweb.compatibleHostVersions\` | the host versions this app declares itself compatible with |
 
-\`npx cyweb-app manifest\` prints the same manifest without building an archive,
-if you want to see what the Store will read.
+\`npx cyweb-app manifest\` prints the same manifest without building an archive.
+
+Then submit the zip:
+
+1. Open <https://apps.cytoscape.org/submit/select_platform>, choose
+   **Cytoscape Web - Bundle** and confirm.
+2. Sign in with a Google account.
+3. Upload the zip.
+
+The Store reviews a submission before publishing it, and hosts the files itself:
+you need no server of your own.
 
 ## Before you ask anyone to install this
 

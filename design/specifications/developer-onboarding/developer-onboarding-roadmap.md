@@ -424,7 +424,10 @@ audience being targeted. Splitting accordingly:
   new workflow rather than being rewritten twice.
 - **E-1c — per-app `AGENTS.md`** emitted by the scaffolder, scoped to rules that apply inside
   *your* app: always check `ApiResult.success`; do not touch the four load-bearing config
-  items; panels use `lazy()`; what `unmount` must clean up.
+  items; panels use `lazy()`; what `unmount` must clean up. **DONE** (2026-12-24, for
+  `create-cytoscape-app` 0.4.5): it also says how to start the app on a local or the shared
+  host, and how to package it. The source is `AGENTS_MD` in
+  `packages/create-cytoscape-app/scripts/sync-templates.mjs`.
 
 #### E-2. Generate and publish `llms.txt` / `llms-full.txt` 【examples】
 

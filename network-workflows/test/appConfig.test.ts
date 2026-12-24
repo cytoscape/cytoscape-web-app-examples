@@ -14,6 +14,17 @@ import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
 import { readAppMeta } from '@cytoscape-web/app-runtime/vite'
+import type { ResourceSlot } from 'cyweb/ApiTypes'
+
+// Every slot of the host, as the api-types name them. It drops a resource with
+// any other slot, and only its log says so.
+const SLOTS: ResourceSlot[] = [
+  'right-panel',
+  'apps-menu',
+  'layout-algorithm',
+  'search-bar',
+  'modal-launcher',
+]
 
 const root = fileURLToPath(new URL('..', import.meta.url))
 
@@ -41,9 +52,6 @@ describe('network-workflows', () => {
     const slots = (app.resources ?? []).map((r) => r.slot)
 
     expect(slots).toHaveLength(3)
-    // Anything else is dropped with an "Unsupported slot" log line.
-    for (const slot of slots) {
-      expect(['right-panel', 'apps-menu']).toContain(slot)
-    }
+    for (const slot of slots) expect(SLOTS).toContain(slot)
   })
 })
