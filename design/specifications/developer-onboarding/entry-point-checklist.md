@@ -251,8 +251,10 @@ establishes.
       against a local host and against dev1. *Local: done, below. dev1: an agent
       loaded its app there in a headless browser. Clicking **Allow** in Chrome by
       hand is still to be tried*
-- [x] No remaining occurrence of `App Settings` or `jest.mock`. The App Store part
-      no longer applies: see the update in 0.3
+- [x] No remaining occurrence of `App Settings` or `jest.mock` in the README, the
+      guides, the landing page, or the READMEs of the apps and packages. The
+      scaffolder's `--help` still says App Settings, and so do comments in four
+      source files. The App Store part no longer applies: see the update in 0.3
 
 ### Agent acceptance test (D-6)
 

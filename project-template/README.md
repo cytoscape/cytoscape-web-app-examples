@@ -86,8 +86,15 @@ from `mount()`. Items are auto-cleaned when the app is disabled.
 
 ## If you copy it by hand
 
-`cp -r project-template my-app` outside this repository, then `npm install`,
-gives you the same shape as the scaffolder. You then change these yourself.
+The copy goes outside this repository. From its root:
+
+```bash
+cp -r project-template ../my-app
+cd ../my-app
+npm install
+```
+
+This gives you the same shape as the scaffolder. You then change these yourself.
 
 ### 1. `package.json`
 

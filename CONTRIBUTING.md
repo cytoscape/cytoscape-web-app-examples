@@ -4,8 +4,8 @@ This page is for work on this repository: the example apps, the cookbook, the
 guides, and the two npm packages. To build an app of your own you need none of
 it. See the [README](README.md).
 
-If you work with a coding agent, it reads [CLAUDE.md](CLAUDE.md), which describes
-the repository in more detail than this page.
+[CLAUDE.md](CLAUDE.md) describes the repository in more detail than this page, for
+coding agents. Claude Code reads it by itself. Tell any other agent to read it.
 
 ## Run the example apps
 
@@ -63,17 +63,21 @@ GitHub Pages serves `docs/` from the `main` branch, as it is committed.
 
 ## Checks
 
+After `npm install` and `npm run build:sdk`:
+
 ```bash
 npm run typecheck
 npm test
 npm run manifest:validate       # apps.manifest.json agrees with the apps
 npm run check:imports           # no import that would bundle a second copy of MUI
+npm run build                   # again after each change: the next check reads dist/
 npm run verify:federation       # the built dist/ has the right federation shape
 ```
 
-Two more read what is deployed, not what is built:
+Two more read what is deployed, not what is built. They open a browser:
 
 ```bash
+npx playwright install chromium                  # once
 npm run preflight:host -- <hostUrl>              # the host publishes a usable descriptor
 npm run preflight:apps -- <hostUrl> <appsBase>   # the published apps load in that host
 ```
@@ -114,7 +118,10 @@ folder therefore takes two commits:
 workstation:
 
 1. Raise the version in the package's `package.json` and in `package-lock.json`,
-   and merge the change.
+   and merge the change. If new apps need this version of `app-runtime`, raise
+   `SDK_VERSION` in `packages/create-cytoscape-app/src/scaffold.ts` in the same
+   change, and release both packages. A new minor version always needs it: `^0.4.3`
+   does not admit 0.5.0, and `npm test` fails until the two agree.
 2. Run the workflow with `dry_run` on. It says which versions it would publish.
 3. Run it again with `dry_run` off. Each run waits for a maintainer to approve the
    `release` environment.
