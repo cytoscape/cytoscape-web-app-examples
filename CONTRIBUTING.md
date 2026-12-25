@@ -127,5 +127,5 @@ workstation:
    `release` environment.
 
 The files that a new app starts with come from `create-cytoscape-app`, and so do
-its `README.md` and `AGENTS.md`. A change to them reaches users only with a
-release.
+its `README.md`, `AGENTS.md` and `CLAUDE.md`. A change to them reaches users only
+with a release.

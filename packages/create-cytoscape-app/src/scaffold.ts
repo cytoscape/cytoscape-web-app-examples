@@ -408,6 +408,7 @@ const packageJsonFor = (spec: ScaffoldSpec): string => {
 // `development` it was made from.
 const REPOSITORY_FILES =
   'https://github.com/cytoscape/cytoscape-web-app-examples/blob/main'
+const AGENT_GUIDE_URL = `${REPOSITORY_FILES}/guides/build-with-an-agent.md`
 const GUIDE_URL = `${REPOSITORY_FILES}/guides/getting-started.md`
 const COOKBOOK_URL = `${REPOSITORY_FILES}/cookbook/README.md`
 
@@ -417,6 +418,21 @@ export const SHARED_HOST_URL = 'https://dev1.ndexbio.org/cytoscape'
 const READMEFor = (spec: ScaffoldSpec): string => `# ${spec.displayName}
 
 A [Cytoscape Web](https://web.cytoscape.org) app.
+
+## Change it
+
+Start your coding agent, such as Claude Code or Codex, in this folder, and say
+what the app should do. \`AGENTS.md\` tells the agent how a Cytoscape Web app
+works, and where to find a tested recipe for each common task. To see the app
+first, ask:
+
+> Start the development server, and give me the install link.
+
+[Build an App with a Coding Agent](${AGENT_GUIDE_URL})
+says how to describe a change, what to check yourself, and what to do when
+something goes wrong.
+
+The rest of this page is the same by hand.
 
 ## Develop
 

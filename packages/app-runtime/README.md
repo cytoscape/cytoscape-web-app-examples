@@ -14,7 +14,10 @@ way it was configured.
 npm install --save-dev @cytoscape-web/app-runtime
 ```
 
-Starting from scratch? Use the scaffolder instead:
+Starting from scratch? Then you do not install this yourself. A new app has it
+already, whether
+[a coding agent makes the app](https://github.com/cytoscape/cytoscape-web-app-examples/blob/main/guides/build-with-an-agent.md),
+which is the way we recommend, or you run the scaffolder:
 
 ```bash
 npm create cytoscape-app my-app
