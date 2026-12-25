@@ -4,8 +4,10 @@
 > who follows the entry point should reach a working app, and should not be told
 > about anything that does not exist yet.
 >
-> **Status: NOT STARTED.** Phase 0 is the audit; it is complete, and one of its
-> findings is a P0 that breaks generated apps today.
+> **Status, 2026-12-25: Phase B is done, in the shape that D-6 gives it.** The
+> entry point now starts with a coding agent, and the same change covered B-1, B-3
+> and B-4. The boxes of Phase A were not kept up to date: api-types beta.4 and
+> beta.5 are on npm, and the templates use them.
 >
 > **This is not only a documentation change.** Phase A fixes a broken API
 > contract and requires an npm publish from the **host** repository. Editing the
@@ -110,11 +112,27 @@ The review was written against a state before the 0.3.x releases.
       opening between Client MF Apps and Service Apps. The README mentions
       Service Apps **zero times** today, and they are a different mechanism
       owned by the host. Only the underlying goal is adopted: **one sentence** of
-      scope, not a split
+      scope, not a split. *(Widened with D-6: a reader who starts from a prompt has
+      not chosen a kind of app yet, so the README has a short section that says
+      which kind fits. It still links to the host's specification and gives no
+      steps for service apps)*
 - [x] **D-5. The Quick Start stays a two-word command.** The review wanted it
       pinned to `--yes`; the motivation (pasting breaks it) was fixed in 0.3.1.
       A non-interactive form is added as a *second* example, for CI and for the
-      LLM-driven use this repository exists to serve
+      LLM-driven use this repository exists to serve. **Superseded by D-6**
+- [x] **D-6. The entry point starts with a coding agent** (2026-12-25). Most
+      readers are researchers, and an agent now does the whole path: it reads
+      `llms.txt`, scaffolds, writes the code from the recipes, checks it and hands
+      over an install link. So:
+  - The README, the landing page and
+    [`guides/build-with-an-agent.md`](../../../guides/build-with-an-agent.md)
+    open with **one prompt, in the same words**. It names no agent
+  - `npm create cytoscape-app` by hand stays, in three lines at the end of the
+    README. `guides/getting-started.md` keeps its name and its anchors, because
+    published READMEs of generated apps link to them. It is the path by hand, and
+    the reference that agents open
+  - **A prompt is listed only after an agent made a working app from it.** The
+    record is under Phase B
 
 ---
 
@@ -186,10 +204,10 @@ establishes.
 
 ### B-1. Correct what contradicts the implementation
 
-- [ ] **Apps → App Settings** → **Apps → Manage Apps...** (5 places)
-- [ ] Remove the "then enable it" step — an installed app auto-activates; the
+- [x] **Apps → App Settings** → **Apps → Manage Apps...** (5 places)
+- [x] Remove the "then enable it" step — an installed app auto-activates; the
       success condition is that the panel appears after Confirm
-- [ ] `guides/troubleshooting.md` — `jest.mock` → Vitest (roadmap Theme F)
+- [x] `guides/troubleshooting.md` — `jest.mock` → Vitest (roadmap Theme F)
 
 ### B-2. Stop describing what does not exist
 
@@ -204,33 +222,72 @@ establishes.
 
 ### B-3. Restructure the opening
 
-- [ ] Developer Preview and the trust boundary stated **once**. Currently the
+- [x] Developer Preview and the trust boundary stated **once**. Currently the
       warning appears twice in the first 20 lines, in two different wordings
-- [ ] Quick Start: Node 24+ up front; the two-word command, then the
-      non-interactive form (D-5)
-- [ ] One sentence of scope: this repository is about Client Module Federation
-      apps (D-4)
-- [ ] Maintainer commands — `deploy`, `preflight:*` — move to `CONTRIBUTING.md`.
+- [x] ~~Quick Start: Node 24+ up front; the two-word command, then the
+      non-interactive form (D-5)~~ The prompt comes first, with Node 24+ named
+      before it (D-6)
+- [x] One sentence of scope: this repository is about Client Module Federation
+      apps (D-4). It became the section "Two kinds of apps"
+- [x] Maintainer commands — `deploy`, `preflight:*` — move to `CONTRIBUTING.md`.
       They are noise for the audience the README is for, and the roadmap already
       lists a missing CONTRIBUTING under Theme F. (`claude-bridge` was the third
       such command; it left with the app on 9/4/2026)
 
 ### B-4. Bring the guides with it
 
-- [ ] `getting-started.md`, `architecture-overview.md`, `troubleshooting.md`,
+- [x] `getting-started.md`, `architecture-overview.md`, `troubleshooting.md`,
       and the published `docs/index.html`. Fixing the README alone relocates the
       contradiction rather than removing it
-- [ ] Classify the examples accurately: **four apps, all published**. The one
+- [x] Classify the examples accurately: **four apps, all published**. The one
       internal example is gone — `claude-bridge` moved to `cy-agent-bridge`
       (9/4/2026), so `apps.manifest.json` no longer carries a `published: false`
       entry
 
 **Verification (Phase B)**
-- [ ] Every internal link and anchor resolves
+- [x] Every internal link and anchor resolves (2026-12-25, checked over every
+      tracked `.md` file and `docs/index.html`)
 - [ ] A reader following the README start to finish reaches a mounted app,
-      against a local host and against dev1
-- [ ] No remaining occurrence of `App Settings`, `jest.mock`, or the App Store
-      submission page as a present-tense capability
+      against a local host and against dev1. *Local: done, below. dev1: an agent
+      loaded its app there in a headless browser. Clicking **Allow** in Chrome by
+      hand is still to be tried*
+- [x] No remaining occurrence of `App Settings` or `jest.mock`. The App Store part
+      no longer applies: see the update in 0.3
+
+### Agent acceptance test (D-6)
+
+Each run started in an empty folder outside this repository, with nothing but the
+prompt. Claude Code was 2.1.358 with `claude-opus-5-6` (`claude -p`), Codex was
+codex-cli 0.179.0 with its default model (`codex exec`), and the scaffolder was
+`create-cytoscape-app@0.4.6`. All runs were on 2026-12-25, one per row.
+
+The first two prompts read the published `llms.txt`. The others read the text that
+this change adds, served from the same computer. After each run, the app was
+installed into Cytoscape Web 1.1.1 with its own link and used there: that is the
+column "In Cytoscape Web".
+
+| Prompt | Agent | Time | Recipes and checks | In Cytoscape Web |
+|---|---|---|---|---|
+| The prompt of the README | Claude Code | 347 s | ✅ Read `select-by-attribute`, `highlight-with-bypass` and `follow-current-network`, and wrote its own code from them; 11 tests | ✅ 3 of 4 symbols matched, one in lower case. `NOTAGENE1` was listed as not found, and the right three nodes changed color. The app was still there after a reload |
+| The prompt of the README | Codex | 117 s | ✅ Read the recipes in `llms-full.txt` and wrote its own code from them; 5 tests | ✅ The same input gave the same counts. Works after a reload |
+| "Add a menu item that colors the nodes by their `score` column, from blue to red." | Codex | 79 s | ✅ Copied `color-nodes-by-numeric-column`; 4 tests. Its port was in use, so it chose another one | ✅ A continuous mapping from the lowest to the highest value. Without the column, a message says so |
+| "Add a panel where I choose a TSV file with the columns gene and log2fc. Match gene to the node names, and color the nodes by log2fc, from blue to red. List the genes that are not in the network." | Claude Code | 266 s | ✅ Copied `join-table-by-key`, and read `color-nodes-by-numeric-column` and `read-column-values-safely`; 13 tests | ✅ 4 of 24 nodes colored, with 0 in the middle of the scale. The gene that is not in the network was listed |
+| "Add a panel about the nodes I have selected: how many there are, how many edges run between them, and their average degree. Add a button that makes a new network from them." | Codex | 97 s | ✅ Copied `subnetwork-from-selection` and `follow-current-network`; 5 tests | ✅ 4 nodes, 3 edges, 1.50. The new network has the same 4 nodes and 3 edges |
+| "Add a panel that shows the current network as a treemap, for networks that are hierarchies. Size each box by the number of leaves under it. When I click a box, select its node." | Codex | 143 s | ✅ There is no recipe for this. It added `d3-hierarchy`; 5 tests | ✅ 8, 4, 3 and 1 leaves, with areas in the ratio 4 : 3 : 1. A click selects the node. A network that is not a hierarchy gets an explanation |
+| "Start the development server again. Then add a button that copies the symbols that were not found." In the folder of the first app, in a new session | Claude Code | 27 s | ✅ Needed only the app's own `AGENTS.md`; 11 tests | ✅ The button copies the two symbols that are not in the network |
+| "I use Cytoscape Web, and I found this project: *(address of the README)*. Make me an app that adds a menu item to select the nodes that have no edges." | Codex | 71 s | ✅ Went from the README to `llms.txt` and the scaffolder, and did not clone the repository; 4 tests | ✅ Selects the two nodes without edges, and no others |
+
+Every new app passed its type check, tests, build and `cyweb-app verify` (27
+checks). What the runs also showed:
+
+- **A second app can get the port of the first.** The scaffolder looks for a free
+  port on `127.0.0.1` only, and the development server listens on `::1`. If the
+  first app's server is running, the scaffolder takes its port for free. Not fixed
+  here. The troubleshooting guide says what to do
+- **An agent does not always try the app.** The five Codex runs said that it had
+  not been tried in Cytoscape Web. The two Claude Code runs that made an app tried
+  it in a headless browser first. The guide therefore asks the user to check the
+  result
 
 ---
 

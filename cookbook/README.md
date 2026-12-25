@@ -7,6 +7,10 @@ Task-oriented recipes for Cytoscape Web apps. Each recipe is one file:
 a function of `apis` that performs one task, with a header that says when
 to use it, what it changes, and what not to do.
 
+**Working with a coding agent?** You do not need to choose a recipe.
+Describe the task in your own words, and the agent finds the recipe:
+[Build an App with a Coding Agent](../guides/build-with-an-agent.md).
+
 - **Using a recipe:** [USING-RECIPES.md](USING-RECIPES.md)
 - **Writing one:** [WRITING-RECIPES.md](WRITING-RECIPES.md)
 - **What these were verified with:** [verified.json](verified.json), and
