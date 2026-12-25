@@ -90,7 +90,7 @@ const readLockEntry = (lockPath) =>
  * `registry` means: the installed package is byte for byte the registry
  * package the committed lockfile pins (same integrity). Anything else is
  * `local`. The version alone proves nothing: a tarball installed from a host
- * checkout (CLAUDE.md, "Developing against an unpublished api-types") can
+ * checkout (AGENTS.md, "Developing against an unpublished api-types") can
  * carry a published version and other declarations. On 2026-11-17 the host's
  * `development` packed beta.6 declarations as `1.0.0-beta.5`.
  */

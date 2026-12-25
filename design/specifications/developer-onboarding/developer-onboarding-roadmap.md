@@ -417,11 +417,18 @@ audience being targeted. Splitting accordingly:
 
 - **E-1a — remove the wrong things.** Purge the stale claims from `CLAUDE.md`,
   `.serena/memories/*`, and `design/apps/README.md`. Cheap, and worth doing before anything
-  new is written.
+  new is written. **DONE** (2026-12-25): the last stale files were four of the five in
+  `.serena/memories/`. They only point to `AGENTS.md` and `CONTRIBUTING.md` now, so there is
+  one copy to keep. `lessons.md` stays as it is.
 - **E-1b — write the right thing.** `AGENTS.md` at the repository root (the de-facto
   cross-tool standard read by Claude, Cursor, Copilot, and Codex), with `CLAUDE.md` reduced
   to a one-line `@AGENTS.md` stub. Best written *after* A-1/A-3 land, so it describes the
-  new workflow rather than being rewritten twice.
+  new workflow rather than being rewritten twice. **DONE** (2026-12-25). It is still about
+  this repository. A third-party developer's agent starts from `llms.txt` instead, and
+  `AGENTS.md` sends it there when a user asks for a new app inside a checkout. Tried in a
+  clone with "Make me a Cytoscape Web app that adds a menu item to select the nodes that
+  have no edges." Claude Code read `llms.txt`, and asked before it created a sibling folder.
+  Codex created one. Neither changed the clone.
 - **E-1c — per-app `AGENTS.md`** emitted by the scaffolder, scoped to rules that apply inside
   *your* app: always check `ApiResult.success`; do not touch the four load-bearing config
   items; panels use `lazy()`; what `unmount` must clean up. **DONE** (2026-12-24, for

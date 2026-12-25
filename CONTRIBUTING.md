@@ -4,8 +4,8 @@ This page is for work on this repository: the example apps, the cookbook, the
 guides, and the two npm packages. To build an app of your own you need none of
 it. See the [README](README.md).
 
-[CLAUDE.md](CLAUDE.md) describes the repository in more detail than this page, for
-coding agents. Claude Code reads it by itself. Tell any other agent to read it.
+If you work with a coding agent, it reads [AGENTS.md](AGENTS.md), which describes
+the repository in more detail than this page.
 
 ## Run the example apps
 
