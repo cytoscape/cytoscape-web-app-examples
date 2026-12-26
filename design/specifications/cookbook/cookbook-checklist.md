@@ -1049,8 +1049,8 @@ Copy the record here each time it is refreshed.
 | api-types version and source | `1.0.0-beta.5`, registry |
 | Host entry for the floor (1.1.0, `6619411b`) | `1.1.0` / `6619411b`, 27 cases |
 | Host entry for the latest release (1.1.1, `c3118c51`) | `1.1.1` / `c3118c51`, 27 cases |
-| Cookbook digest | `sha256:e0e5c1f204e7bd6ea7baa732f458a919441cd615da32bcc83eaa0b2d80a437ea` |
-| Run date | 2026-11-18 (Phase 3, before its commit; 25 recipes and 2 behavior cases) |
+| Cookbook digest | `sha256:128ef627e4acc2d86873c97a9100e7b1a067373abb7ad4fe99459b4d6a35be85` |
+| Run date | 2026-12-26 (the selection color, added to two recipes; 25 recipes and 2 behavior cases) |
 
 ---
 

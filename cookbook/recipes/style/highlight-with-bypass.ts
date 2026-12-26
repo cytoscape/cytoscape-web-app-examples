@@ -2,7 +2,7 @@
  * @recipe Highlight some nodes, and remove the highlight later
  * @aliases highlight nodes, mark nodes, emphasize these nodes, flag nodes,
  *   outline nodes, temporary highlight, bypass, override style for some
- *   nodes
+ *   nodes, color these nodes, select and color
  * @apis visualStyle.getBypasses, visualStyle.setBypasses,
  *   visualStyle.setBypass, visualStyle.deleteBypass
  * @related style/emphasize-by-threshold, style/set-style-defaults,
@@ -39,6 +39,12 @@
  * - **Highlight the border, not the fill.** A fill bypass hides the colors
  *   of a category or numeric mapping on exactly the nodes the user is asked
  *   to look at.
+ * - **A selected node does not show its fill color.** While it is selected,
+ *   the host fills it with `nodeSelectedPaint`, yellow by default. Its border
+ *   stays as it is. If the user asks to select nodes *and* color them, a
+ *   bypass on `nodeBackgroundColor` alone is hidden until they click
+ *   elsewhere. Set the same color on `nodeSelectedPaint` as well, and put
+ *   both back in `clear()`. Those nodes then look the same selected or not.
  *
  * ## Don't
  *
