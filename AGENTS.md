@@ -303,8 +303,20 @@ and the release of the npm packages.
 
 ### Publishing
 
-`npm run deploy` builds every workspace and copies each `dist/` into
-`docs/<publishPath>`, which GitHub Pages serves.
+A push to `main` publishes the site twice:
+
+1. GitHub Pages serves `docs/` as it is committed (`build_type: legacy`).
+2. About a minute later, `deploy-pages.yml` publishes `docs/` again, with the
+   four apps built from source. This one stays live. If the workflow fails, the
+   first one stays.
+
+So keep the app builds in `docs/` current. With older ones, each push switches
+the apps to the old build and back, and a browser that still holds the
+`remoteEntry.js` of one build asks for files that the other does not have. After
+a change to an app's source, to `packages/app-runtime` or to a build tool, commit
+new builds as [`CONTRIBUTING.md`](CONTRIBUTING.md) describes. `npm run deploy`
+makes them: it builds every workspace and copies each `dist/` into
+`docs/<publishPath>`.
 
 **`docs/.nojekyll` is load-bearing — do not delete it, and do not remove the
 line in `copy-dist.mjs` that writes it.** The Pages site is configured as
@@ -325,8 +337,9 @@ Three checks cover three different things, and none substitutes for another:
 
 The third runs a real `import()` inside a real host page — the only way a
 missing transitive chunk is visible. `.github/workflows/verify-published-apps.yml`
-runs it after a publish; note that with legacy Pages it can only *detect*, since
-pushing to `main` publishes `docs/` without consulting any workflow.
+runs it after a push, and finishes before the second publication: it tests the
+apps that are committed in `docs/`. It can only *detect*, because the first
+publication does not wait for any workflow.
 
 ---
 

@@ -465,10 +465,13 @@ Which deployed hosts CI could use is open (§9, O-2).
 **In the repository.** `cookbook/README.md` is generated and committed; CI runs `--check`.
 
 **On GitHub Pages.** The site is configured as `build_type: legacy` with source `main:/docs`:
-pushing to `main` serves the tracked `docs/` tree **as committed**, and no workflow's output
-is ever published (`CLAUDE.md` "Publishing"; `verify-published-apps.yml`). So `llms.txt` and
+pushing to `main` serves the tracked `docs/` tree **as committed**, without waiting for any
+workflow. About a minute later `deploy-pages.yml` publishes `docs/` again, with the four apps
+built from source and everything else as committed (`AGENTS.md` "Publishing"). So `llms.txt` and
 `llms-full.txt` are **generated and committed into `docs/`**, like the app builds that
 `npm run deploy` copies there, and go live when `development` is merged into `main`.
+*(Corrected on 2026-12-26: it said that no workflow's output is ever published. That was true
+only of the two pushes to `main` in August 2026, when the gate of `deploy-pages.yml` failed.)*
 
 - `cookbook/` and `guides/` are outside `docs/`, so Pages does not serve them. **`llms.txt`
   links to every recipe and every wiring file** through `raw.githubusercontent.com` URLs.
@@ -1076,11 +1079,13 @@ replaces (or, for the loop, seen hanging the page).
   the cookbook only in Phase 5.
 - **D-13. `llms.txt` and `llms-full.txt` are committed into `docs/`** (§4.7). *(Revision 7;
   revision 2 generated them at deploy time.)* Pages is `build_type: legacy` from
-  `main:/docs` and serves the tracked tree, so a workflow-generated file is never published.
+  `main:/docs` and serves the tracked tree first, so a file that only a workflow generates would
+  be missing until `deploy-pages.yml` has published too, and longer if that fails. *(Corrected
+  on 2026-12-26: it said that such a file is never published.)*
   The links pin the last commit that changed `cookbook/` or `guides/`, which the commit adding
   the files does not change. Switching Pages to workflow mode was considered and not taken:
-  `deploy-pages.yml` has been failing on `main` since 2026-08-05, and the switch would change
-  how every app is published.
+  `deploy-pages.yml` had been failing on `main` since 2026-08-05, and the switch would change
+  how every app is published. The workflow has passed again since the merge of 2026-11-21.
 - **D-14. No other app runs during a case** (§4.6). *(Revision 8.)* The runner serves the
   page an empty app catalog and fails if the request was never intercepted. On 1.1.0 this
   changes nothing, because catalog apps start off. On 1.1.1 it is needed: the catalog's
