@@ -11,6 +11,7 @@ import {
   existsSync,
   mkdirSync,
   mkdtempSync,
+  realpathSync,
   readFileSync,
   readdirSync,
   symlinkSync,
@@ -38,8 +39,15 @@ const PKG = {
   cyweb: { id: 'myApp', displayName: 'My App', port: 6431 },
 }
 
+/**
+ * A temporary directory by its real path. On macOS the default one is behind the
+ * `/var` symlink, and `--out` refuses to write through a symlink.
+ */
+const tempDir = (prefix: string): string =>
+  realpathSync(mkdtempSync(join(tmpdir(), prefix)))
+
 const appRoot = (pkg: unknown = PKG): string => {
-  const dir = mkdtempSync(join(tmpdir(), 'cyweb-manifest-cmd-'))
+  const dir = tempDir('cyweb-manifest-cmd-')
   writeFileSync(join(dir, 'package.json'), JSON.stringify(pkg))
   return dir
 }
@@ -93,7 +101,7 @@ describe('--out is unrestricted, but not surprising', () => {
 
   it('writes anywhere the developer names — it is a typed argument, not derived', () => {
     const root = appRoot()
-    const elsewhere = mkdtempSync(join(tmpdir(), 'cyweb-elsewhere-'))
+    const elsewhere = tempDir('cyweb-elsewhere-')
     const out = join(elsewhere, 'deep.json')
     expect(runManifest({ root, out, force: false }).exitCode).toBe(0)
     expect(existsSync(out)).toBe(true)
@@ -148,7 +156,7 @@ describe('--out is unrestricted, but not surprising', () => {
 
 describe('paths resolve against the current directory', () => {
   it('takes --root and --out relative to cwd, not to each other', () => {
-    const parent = mkdtempSync(join(tmpdir(), 'cyweb-cwd-'))
+    const parent = tempDir('cyweb-cwd-')
     mkdirSync(join(parent, 'app'))
     writeFileSync(join(parent, 'app', 'package.json'), JSON.stringify(PKG))
 
@@ -172,7 +180,7 @@ describe('the packed candidate, as a real process', () => {
     // test/globalSetup.ts packed the candidate once for the run. npm pack runs
     // prepack, so it is a fresh build — not whatever happens to be sitting in
     // the workspace dist/.
-    extracted = mkdtempSync(join(tmpdir(), 'cyweb-cli-pack-'))
+    extracted = tempDir('cyweb-cli-pack-')
     execFileSync('tar', ['-xzf', inject('runtimeTarball'), '-C', extracted])
     cli = join(extracted, 'package', 'dist', 'cli', 'cyweb-app.js')
   }, 120_000)
@@ -204,7 +212,7 @@ describe('the packed candidate, as a real process', () => {
     expect(run(['manifest', '--nope']).status).toBe(2)
     expect(run(['manifest', '--force']).status).toBe(2)
     expect(run(['nonsense']).status).toBe(2)
-    expect(run(['manifest', '--root', mkdtempSync(join(tmpdir(), 'empty-'))]).status).toBe(1)
+    expect(run(['manifest', '--root', tempDir('empty-')]).status).toBe(1)
   })
 
   it('says nothing on stdout when writing to --out', () => {
