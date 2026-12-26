@@ -34,10 +34,13 @@ Registered in `mount()`, because the handler needs `context.apis`:
 
 ## How to Use This Template
 
-See the "Build Your First App" section in the root
-[`README.md`](../../../README.md#build-your-first-app) for step-by-step
-instructions. `npm create cytoscape-app my-app` is the recommended start;
-copying this directory gives the same shape by hand.
+New apps do not start as a copy of it. The recommended start is a coding agent and
+one prompt ([`guides/build-with-an-agent.md`](../../../guides/build-with-an-agent.md)),
+and by hand it is `npm create cytoscape-app my-app`
+([`guides/getting-started.md`](../../../guides/getting-started.md)). Copying this
+directory still gives the same shape: its
+[`README.md`](../../../project-template/README.md#if-you-copy-it-by-hand) lists what
+to change.
 
 ## Design Intent
 

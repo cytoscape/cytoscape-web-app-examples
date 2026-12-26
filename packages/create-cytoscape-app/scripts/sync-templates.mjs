@@ -273,6 +273,32 @@ reset the permission, from the icon at the left of the address bar.
 After a change, reload the host's page: there is no hot reload inside the host.
 https://web.cytoscape.org does not install an app from localhost.
 
+- **The server usually stops with your session.** When the user comes back and
+  the app does not load, start the server again and ask them to reload the page.
+  The app is still installed.
+- **"Port … is already in use"** usually means that another app's server is
+  running. Give this app another \`cyweb.port\` in \`package.json\`. If it was
+  installed before, the user first uninstalls it under **Apps → Manage Apps...**:
+  the host keeps the address of an installed app.
+- **The warning that \`@emotion/styled\` "is not installed locally" is harmless.**
+  The host provides the package. Leave the dependencies as they are.
+
+## Hand it over
+
+The user may be a researcher who does not write code. Run the commands yourself,
+and say in plain words what changed and how to try it:
+
+1. Open the install link and click **Install**. If the app is installed already,
+   reload the page instead.
+2. Open a network. **Data → Open Sample Networks** has a few.
+3. Go to the feature. A panel is on the right side, which is closed at first and
+   after each reload: the small arrow at the top right of the network opens it.
+   An \`apps-menu\` entry is under **Apps**.
+
+Then say what you checked, and what you did not. The checks below do not open the
+app in Cytoscape Web. If you did not try it there, say so, and give the user one
+thing to try, with the result they should see.
+
 ## Trust boundary — say this out loud before you publish
 
 This app runs in the HOST's browser context: same origin, DOM, storage and
@@ -328,6 +354,11 @@ https://apps.cytoscape.org/submit/select_platform they choose **Cytoscape Web -
 Bundle**, sign in with a Google account and upload the zip.
 `
 
+// Claude Code does not read AGENTS.md when a folder above the project has a
+// CLAUDE.md, and versions before 2.1.277 never do. This one line imports it, so
+// every agent gets the same text and there is one copy to keep.
+const CLAUDE_MD = '@AGENTS.md\n'
+
 // ── Variants ───────────────────────────────────────────────────────────────
 
 const VARIANTS = {
@@ -370,6 +401,7 @@ for (const [variant, spec] of Object.entries(VARIANTS)) {
   write(variant, 'src/MyApp.tsx', buildAppFile(spec))
   write(variant, 'test/appConfig.test.ts', SMOKE_TEST)
   write(variant, 'AGENTS.md', AGENTS_MD)
+  write(variant, 'CLAUDE.md', CLAUDE_MD)
 
   for (const component of spec.components) {
     write(
@@ -414,6 +446,7 @@ write(
 )
 write('non-react', 'test/appConfig.test.ts', SMOKE_TEST)
 write('non-react', 'AGENTS.md', AGENTS_MD)
+write('non-react', 'CLAUDE.md', CLAUDE_MD)
 
 console.log(
   `sync-templates: wrote ${Object.keys(VARIANTS).length + 1} templates to templates/`,

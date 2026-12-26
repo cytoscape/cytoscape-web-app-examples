@@ -2,6 +2,9 @@
 
 Common issues and solutions for Cytoscape Web app developers.
 
+If you work with a coding agent, paste the message you see to it, together with
+the link to this page.
+
 ---
 
 ## Build & Configuration Errors
@@ -60,6 +63,22 @@ If the package is `cyweb/ApiTypes`, use `import type`, and write a value out as
 the types spell it: `'nodeBackgroundColor'`, not
 `VisualPropertyName.NodeBackgroundColor`. The imported value would fail in the
 host too, if `mount()` used it: it is not loaded yet at that point.
+
+### "Shared dependency "@emotion/styled" … is not installed locally"
+
+**Harmless.** `npm run dev` and `npm run build` print it:
+
+```
+[Module Federation] Shared dependency "@emotion/styled" has import: false but is not installed locally.
+  Named imports (e.g. import { ... } from '@emotion/styled') will not work in production builds.
+  Install it as a devDependency to enable named export detection.
+```
+
+**Cause:** The package is installed: the scaffolder adds it. It has a default
+export and no named ones. The federation plugin looks for named exports, finds
+none, and reports the package as missing.
+
+**Fix:** None is needed. The host provides the package when your app runs.
 
 ### "The bundle at … exports no AppConfig"
 
@@ -404,6 +423,30 @@ stale copy.
 > without the blocked-port fix. Testing whether that fix works needs 6000 to be
 > free, or the result means nothing.
 
+### "Port … is already in use"
+
+**Cause:** another program is listening on your app's port. Often it is the
+development server of another app that you made. The port is fixed on purpose,
+because Cytoscape Web looks for the app at that address.
+
+**Fix:** stop the other server, or give this app a port of its own. The port is
+`cyweb.port` in the app's `package.json`:
+
+```json
+"cyweb": {
+  "id": "myApp",
+  "displayName": "My App",
+  "port": 6102
+}
+```
+
+Then run `npm run dev` again, and open the new link that it prints.
+
+**If the app was installed before you changed the port,** uninstall it first:
+**Apps → Manage Apps...**, the menu at the right of the app, **Uninstall**. The
+new link alone is not enough. Cytoscape Web answers that this version "is already
+installed", and keeps looking for the app at the old port.
+
 ### How to switch between local and production host
 
 **You do not.** This used to require a build flag and two hardcoded URLs; it
@@ -533,7 +576,7 @@ cd cytoscape-web && npm run dev  # port 5500
 
 Apps are loaded via Module Federation at runtime, not installed via npm. For the
 public site, submit yours to the App Store, which hosts it for you: see
-[Publishing to the public Cytoscape Web site](../README.md#publishing-to-the-public-cytoscape-web-site).
+[Submit it](./getting-started.md#submit-it).
 
 For a Cytoscape Web that you or your institution runs, host the contents of
 `dist/` on a static server (Netlify, S3, etc.) and have the URL of its

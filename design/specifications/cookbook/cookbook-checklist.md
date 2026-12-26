@@ -1141,5 +1141,5 @@ where all nine jobs passed.
 
 - [ ] **A merge into `main` between phases publishes a partial catalog.** That is intended: every
       recipe in it was verified (D-12)
-- [ ] **`app-runtime`'s `manifestCommand.test.ts` fails on macOS's default `TMPDIR`**, which
-      sits under the `/var` symlink. Unrelated to the cookbook; see `.serena/memories/lessons.md`
+- [x] **`app-runtime`'s `manifestCommand.test.ts` failed on macOS's default `TMPDIR`**, which
+      sits under the `/var` symlink. Fixed: the tests resolve the path first

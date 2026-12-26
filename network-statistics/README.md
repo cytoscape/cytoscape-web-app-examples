@@ -4,6 +4,9 @@ A **non-React** Cytoscape Web app that computes and logs network topology
 statistics to the browser console. No panels, no menus, no React components —
 only the `mount()`/`unmount()` lifecycle and the Graph Traversal API.
 
+This is an example to read. To build an app of your own, see
+[Build an App with a Coding Agent](../guides/build-with-an-agent.md).
+
 ## What It Does
 
 When this app is enabled, it:
@@ -97,7 +100,7 @@ logic easy to test and reuse.
 ## Running Locally
 
 ```bash
-# From the repository root
+# From the repository root, after `npm install` and `npm run build:sdk`
 npm run dev:network-statistics
 
 # Or run all examples together

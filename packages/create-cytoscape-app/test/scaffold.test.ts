@@ -6,6 +6,7 @@
 // must run BEFORE anything is written, and the package.json the generator emits.
 
 import { existsSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync, mkdirSync } from 'node:fs'
+import { createServer, type AddressInfo } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -22,6 +23,7 @@ import {
   TEMPLATES,
   displayNameFromId,
   idFromDirectory,
+  isPortFree,
   scaffold,
   pickPort,
   validateSpec,
@@ -147,6 +149,15 @@ describe('scaffold', () => {
     )
   })
 
+  it.each(TEMPLATES)('gives Claude Code the same context in the %s project', (template) => {
+    // Claude Code skips AGENTS.md when a folder above the project has a
+    // CLAUDE.md. Only the import is asserted: a second copy of the text would
+    // drift from the first.
+    const s = spec({ template })
+    scaffold(s, templatesRoot)
+    expect(readFileSync(join(s.targetDir, 'CLAUDE.md'), 'utf8')).toBe('@AGENTS.md\n')
+  })
+
   it('leaves no TODO marker behind', () => {
     // Everything the template's TODOs pointed at is now filled in by the
     // generator, so shipping one would be an instruction to edit something
@@ -208,6 +219,23 @@ describe('port defaults', () => {
   it('reserves the ports the examples and the host already bind', () => {
     expect(RESERVED_PORTS).toContain(5500)
     for (const p of [2222, 3333, 5555, 6100, 7001]) expect(RESERVED_PORTS).toContain(p)
+  })
+
+  // `localhost` is one address or the other, depending on the machine. If the
+  // check misses a running dev server, the next app gets its port and does not
+  // start.
+  it.for(['127.0.0.1', '::1'])('sees a server on %s', async (host, { skip }) => {
+    const server = createServer()
+    const started = await new Promise<boolean>((done) => {
+      server.once('error', () => done(false))
+      server.listen(0, host, () => done(true))
+    })
+    if (!started) skip('this machine has no such address')
+    const { port } = server.address() as AddressInfo
+
+    expect(await isPortFree(port)).toBe(false)
+    await new Promise((done) => server.close(done))
+    expect(await isPortFree(port)).toBe(true)
   })
 })
 

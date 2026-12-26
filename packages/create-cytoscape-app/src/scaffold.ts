@@ -293,19 +293,32 @@ export const validateSpec = (spec: ScaffoldSpec): string[] => {
   return problems
 }
 
-/** True if something is already listening on `port` at localhost. */
-export const isPortFree = async (port: number): Promise<boolean> =>
+/** True if something accepts a connection on `port` at `host`. */
+const isListening = (port: number, host: string): Promise<boolean> =>
   new Promise((resolvePromise) => {
-    const socket = createConnection({ port, host: '127.0.0.1' })
-    const done = (free: boolean): void => {
+    const socket = createConnection({ port, host })
+    const done = (listening: boolean): void => {
       socket.destroy()
-      resolvePromise(free)
+      resolvePromise(listening)
     }
     socket.setTimeout(300)
-    socket.once('connect', () => done(false))
-    socket.once('timeout', () => done(true))
-    socket.once('error', () => done(true))
+    socket.once('connect', () => done(true))
+    socket.once('timeout', () => done(false))
+    socket.once('error', () => done(false))
   })
+
+/**
+ * True if nothing is listening on `port` at localhost.
+ *
+ * Both loopback addresses are asked. Vite listens on the one that `localhost`
+ * resolves to, which is `::1` on macOS, so asking only `127.0.0.1` missed the
+ * dev server of another app.
+ */
+export const isPortFree = async (port: number): Promise<boolean> => {
+  const hosts = ['127.0.0.1', '::1']
+  const taken = await Promise.all(hosts.map((host) => isListening(port, host)))
+  return !taken.includes(true)
+}
 
 /**
  * First usable port from 6000: free, unclaimed by an example app, and one a
@@ -408,6 +421,7 @@ const packageJsonFor = (spec: ScaffoldSpec): string => {
 // `development` it was made from.
 const REPOSITORY_FILES =
   'https://github.com/cytoscape/cytoscape-web-app-examples/blob/main'
+const AGENT_GUIDE_URL = `${REPOSITORY_FILES}/guides/build-with-an-agent.md`
 const GUIDE_URL = `${REPOSITORY_FILES}/guides/getting-started.md`
 const COOKBOOK_URL = `${REPOSITORY_FILES}/cookbook/README.md`
 
@@ -417,6 +431,21 @@ export const SHARED_HOST_URL = 'https://dev1.ndexbio.org/cytoscape'
 const READMEFor = (spec: ScaffoldSpec): string => `# ${spec.displayName}
 
 A [Cytoscape Web](https://web.cytoscape.org) app.
+
+## Change it
+
+Start your coding agent, such as Claude Code or Codex, in this folder, and say
+what the app should do. \`AGENTS.md\` tells the agent how a Cytoscape Web app
+works, and where to find a tested recipe for each common task. To see the app
+first, ask:
+
+> Start the development server, and give me the install link.
+
+[Build an App with a Coding Agent](${AGENT_GUIDE_URL})
+says how to describe a change, what to check yourself, and what to do when
+something goes wrong.
+
+The rest of this page is the same by hand.
 
 ## Develop
 
