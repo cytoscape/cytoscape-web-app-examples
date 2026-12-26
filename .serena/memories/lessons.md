@@ -15,7 +15,7 @@ Shared lessons learned across agent sessions. Update this file after corrections
 
 - **App API is on the host's `development` branch.** The `cyweb/XxxApi` hooks (ElementApi, NetworkApi, etc.) were once confined to a `new-app-api` feature branch; that is no longer true and both repos track `development`.
 - **`ApiResult<T>` pattern:** All host App API functions return `ApiResult<T>`. Always check `result.success` before accessing `result.data`. Never assume success.
-- **Use the `cyweb/*Api` hooks, not the `cyweb/*Store` exposes.** The stores are legacy (README "Deprecated APIs"): they return raw state rather than `ApiResult`, skip the API's validation, and their state shapes are not part of the published contract.
+- **Use the `cyweb/*Api` hooks, not the `cyweb/*Store` exposes.** The stores are legacy (`guides/architecture-overview.md`, "Legacy exposes"): they return raw state rather than `ApiResult`, skip the API's validation, and their state shapes are not part of the published contract.
 
 ## Release
 
@@ -65,6 +65,12 @@ Shared lessons learned across agent sessions. Update this file after corrections
 - **An exact peer keeps apps from a security fix.** app-runtime asked for `vite: 8.0.13`. Raising Vite in an app then ended with a warning, and the next `npm ci` failed with ERESOLVE. Only the federation plugin has to be exact: it writes the format the host reads. Try a changed peer on projects from older scaffolders, with `npm ci` and with no lockfile, because `npm install` over an existing tree only warns.
 - **"Only if exposed to the network" is the advisory's condition, not a measurement.** A dev server on `localhost` also answered a page on another site, once the browser had the local-network permission that the shared host asks for (GHSA-p4f5-76q4-ffq7, Chromium 149).
 - **The CI scaffold job runs locally in about 35 seconds:** extract its `run` block from `ci.yml`, pack once, then start one process per template. On macOS, put `WORK` under a real path: `mktemp -d` gives `/var/…`, a symlink, and the job's own path check fails.
+- **`claude -p` does not exit while a dev server it started is still running.** For an agent acceptance test, write `--output-format stream-json --verbose` to a file, and take the test as finished at the first `"type":"result"` line (`"type":"turn.completed"` with `codex exec --json`). Then stop the servers whose command line names that test's own folder, and no others.
+- **An agent may read an older `llms.txt` than the one that is published:** Codex answered from a cached copy, pinned to an earlier commit. Its links still worked, because the commits are kept. That is one more reason never to squash.
+- **A check on `127.0.0.1` does not see a Vite dev server.** It listens on `::1`. `isPortFree` in the scaffolder asks `127.0.0.1` only, so an app that is scaffolded while another one is being served gets the same port (0.4.6, found on 2026-12-25).
+- **The host keeps the address of an installed app.** After a new port, the new install link answers "is already installed" and the app is still loaded from the old port, as long as the version is the same. Uninstall it first, or raise the version (1.1.1).
+- **A first install shows three things at once, and then no panel.** Behind the install dialog there are the welcome dialog and the cookie notice, and the side panel on the right is closed, also after each reload. A test opens it with `side-panel-open-button`, and a user has to be told.
+- **Run the commands of a contributor page in a fresh clone, one by one and in the order they stand.** A script that runs the same checks proves the checks, not the page: it had built the apps before `verify:federation`, and this machine already had Playwright's browser. The page mentioned neither, and a reviewer found it (#54, 2026-12-25).
 
 ## File Update Checklist (when host API changes)
 
