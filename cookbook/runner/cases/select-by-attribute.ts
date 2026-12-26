@@ -3,7 +3,7 @@ import type { RecipeCase } from '../harness'
 
 const recipeCase: RecipeCase = {
   id: 'selection/select-by-attribute',
-  run: (ctx) => {
+  run: async (ctx) => {
     const { apis, check } = ctx
     const networkId = ctx.createFixture([
       ['a', 'b'],
@@ -35,6 +35,12 @@ const recipeCase: RecipeCase = {
       `a and c are selected (${selected()})`,
     )
     check(fives.success && fives.data.missing === 1, 'one node has no count')
+    await ctx.waitFor(
+      () =>
+        ctx.rendered(ids.a, 'background-color') === 'rgb(255,255,0)' &&
+        ctx.rendered(ids.b, 'background-color') !== 'rgb(255,255,0)',
+      'a selected node is drawn yellow, and no other',
+    )
 
     const asText = selectByAttribute(apis, networkId, 'count', (v) => v === '5')
     check(
@@ -80,6 +86,12 @@ const recipeCase: RecipeCase = {
         edgeSelection.data.selectedEdges.join() === heavyEdge &&
         edgeSelection.data.selectedNodes.length === 0,
       'the heavy edge alone is selected',
+    )
+    await ctx.waitFor(
+      () =>
+        ctx.rendered(heavyEdge, 'line-color') === 'rgb(255,0,0)' &&
+        ctx.rendered(light, 'line-color') !== 'rgb(255,0,0)',
+      'a selected edge is drawn red, and no other',
     )
 
     const throws = selectByAttribute(apis, networkId, 'count', () => {
