@@ -1,9 +1,12 @@
-# Hello World — Cytoscape Web App Quick Start Guide
+# Hello World: a tour of the App API
 
-This app is the recommended starting point for developers building plugins for
-[Cytoscape Web](https://web.cytoscape.org). It is intentionally kept small so
-you can read the entire source in one sitting, while still demonstrating every
-major integration pattern you will need.
+One [Cytoscape Web](https://web.cytoscape.org) app with 13 short examples, which
+together cover the App API. Read it to see how a call is used in a working app, or
+point your coding agent at it. The whole source is small enough to read in one
+sitting.
+
+**To build an app of your own, do not start here.** Give a coding agent one
+prompt: see [Build an App with a Coding Agent](../guides/build-with-an-agent.md).
 
 | Field | Value |
 |---|---|
@@ -48,8 +51,8 @@ plugin does not bundle its own copy, which keeps the download small.
 - Node.js 24+ (see `.nvmrc` at the repo root)
 - The Cytoscape Web host app running at `localhost:5500`
   (see the [host repo](../../cytoscape-web/))
-- Your plugin registered in the host's `src/assets/apps.local.json`
-  (already done for this app)
+- The packages of this repository built once, with `npm run build:sdk` at the
+  root: see [Run the example apps](../CONTRIBUTING.md#run-the-example-apps)
 
 ---
 
@@ -61,10 +64,10 @@ cd ../../cytoscape-web
 npm install
 npm run dev          # → http://localhost:5500 (serves apps.local.json)
 
-# Terminal 2 — start this plugin
-cd hello-world
+# Terminal 2 — start this plugin, from the root of this repository
 npm install
-npm run dev          # → http://localhost:2222
+npm run build:sdk    # once
+npm run dev:hello-world   # → http://localhost:2222
 ```
 
 > The host's dev server serves `src/assets/apps.local.json` as its app catalog,
@@ -571,7 +574,11 @@ direction, a TSV into the table, is
 
 ## Creating your own app
 
-Use the scaffolder rather than copying this app:
+Do not copy this app. Describe the app you want to a coding agent, and it makes a
+new project, writes the code and gives you the install link:
+[Build an App with a Coding Agent](../guides/build-with-an-agent.md).
+
+To write it by hand, start with the scaffolder:
 
 ```bash
 npm create cytoscape-app my-app
@@ -580,17 +587,16 @@ npm create cytoscape-app my-app
 It writes the app's identity into the `cyweb` block of `package.json`, a
 `vite.config.ts` that is one `defineCyWebApp()` call, and a passing smoke test.
 `npm run dev` then prints a `?installApp=` link that installs the app into a
-running host; nothing in the host repository is edited. See
-[Build Your First App](../README.md#build-your-first-app) in the repository
-README.
+running host; nothing in the host repository is edited.
+[Getting Started](../guides/getting-started.md) has the steps.
 
 ---
 
 ## Available host APIs and events
 
-See [Available APIs](../README.md#available-apis) and
-[Available Events](../README.md#available-events) in the repository README.
-They are kept in one place so that they cannot disagree.
+See the [APIs](../guides/architecture-overview.md#host-exposes-reference) and the
+[events](../guides/architecture-overview.md#available-events) in the Architecture
+Overview. They are kept in one place so that they cannot disagree.
 
 ---
 

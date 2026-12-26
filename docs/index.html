@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Cytoscape Web App Examples</title>
+    <title>Build your own Cytoscape Web app</title>
     <style>
       :root {
         --bg: #f5f6f8;
@@ -125,6 +125,60 @@
         border: 1px solid var(--accent);
       }
       .button:hover { text-decoration: none; opacity: 0.9; }
+      .lead { font-size: 1.08em; }
+      .prompt {
+        position: relative;
+        background: var(--card);
+        border: 1px solid var(--accent);
+        border-radius: 8px;
+        margin: 16px 0;
+      }
+      .prompt pre {
+        background: transparent;
+        border: 0;
+        margin: 0;
+        padding: 18px 20px;
+        font-size: 0.95em;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+      .prompt .bar {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 20px;
+        border-top: 1px solid var(--border);
+        font-size: 0.9em;
+        color: var(--muted);
+      }
+      button.button {
+        border: 0;
+        font-family: inherit;
+        cursor: pointer;
+        margin-right: 0;
+      }
+      .button:focus-visible, a:focus-visible {
+        outline: 3px solid #ffbf47;
+        outline-offset: 2px;
+      }
+      .steps { padding-left: 22px; }
+      .steps li { margin-bottom: 10px; }
+      .notice {
+        background: var(--card);
+        border-left: 4px solid #bf8700;
+        border-radius: 0 6px 6px 0;
+        padding: 12px 18px;
+        margin: 20px 0;
+      }
+      figure { margin: 24px 0; }
+      figure img {
+        display: block;
+        width: 100%;
+        height: auto;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+      }
+      figcaption { color: var(--muted); font-size: 0.9em; margin-top: 8px; }
       footer {
         text-align: center;
         color: var(--muted);
@@ -138,112 +192,172 @@
   <body>
     <header>
       <div class="container">
-        <h1>Cytoscape Web App Examples</h1>
+        <h1>Build your own Cytoscape Web app</h1>
         <p>
-          Live, ready-to-load reference apps for the new
-          Cytoscape Web App API &mdash; deployed and usable from any browser.
+          Describe what your project needs to a coding agent. It writes the app,
+          checks it, and gives you a link that installs it.
         </p>
-        <span class="badge">App API 1.0 (beta)</span>
+        <span class="badge">Developer Preview</span>
       </div>
     </header>
 
     <div class="container">
-      <h2>Introduction</h2>
-      <p>
-        <a href="https://web.cytoscape.org">Cytoscape Web</a> hosts third-party
-        apps via <strong>Module Federation</strong>. Apps add panels,
-        menu items, and context menu actions to the host without recompiling
-        it. This site hosts the live builds of four reference apps that cover
-        the full <code>cyweb/*</code> API surface, plus a starter template you
-        can copy when building your own app.
-      </p>
-      <p>
-        <strong>Building an app with a coding agent?</strong> Give it
-        <a href="https://cytoscape.org/cytoscape-web-app-examples/llms.txt"
-        >llms.txt</a> and say what the app should do. That file tells the agent
-        how to scaffold the app without prompts, which recipe to use for each
-        task, and which checks to run before it gives you the install link.
+      <p class="lead">
+        <a href="https://web.cytoscape.org">Cytoscape Web</a> draws and analyzes
+        networks in the browser. An app adds what it does not have: a panel for
+        your screen hits, a menu entry for a task you repeat, an action on a
+        node. You do not need to write the code yourself.
       </p>
 
-      <div class="button-row">
-        <a
-          class="button"
-          href="https://web.cytoscape.org"
-        >Open Cytoscape Web</a>
-        <a
-          class="button secondary"
-          href="https://github.com/cytoscape/cytoscape-web-app-examples"
-        >View on GitHub</a>
-        <a
-          class="button secondary"
-          href="https://www.npmjs.com/package/@cytoscape-web/api-types"
-        >@cytoscape-web/api-types</a>
+      <h2>Start with one prompt</h2>
+      <p>
+        You need a coding agent that runs on your own computer, such as Claude
+        Code or Codex, <a href="https://nodejs.org/">Node.js</a> 24 or newer,
+        and Chrome. Make an empty folder, start your agent in it, and paste:
+      </p>
+      <div class="prompt">
+        <pre><code id="prompt">Read https://cytoscape.org/cytoscape-web-app-examples/llms.txt
+and build a Cytoscape Web app.
+Add a panel where I can paste gene symbols.
+Select and color the matching nodes.
+Show how many matched and which were not found.</code></pre>
+        <div class="bar">
+          <button class="button" type="button" id="copy">Copy the prompt</button>
+          <span id="copied" role="status">
+            Keep the first two lines. The others describe your app.
+          </span>
+        </div>
       </div>
 
-      <h2>Trying these examples</h2>
-      <p>
-        Each example below is deployed as a Module Federation remote on this
-        site, and the sources are the reference implementations to read and
-        copy. They are <strong>not</strong> installable into
-        <a href="https://web.cytoscape.org">web.cytoscape.org</a> directly from
-        here, for two independent reasons:
-      </p>
-      <ul>
+      <h2>What happens next</h2>
+      <ol class="steps">
         <li>
-          The host's install form takes a <strong>single-entry manifest</strong>
-          URL, not a <code>remoteEntry.js</code> URL.
+          <strong>The agent reads the docs.</strong>
+          <a href="https://cytoscape.org/cytoscape-web-app-examples/llms.txt"
+          >llms.txt</a> tells it how to start, and lists a tested recipe for each
+          common task.
         </li>
         <li>
-          App installs are restricted to an allowlist of origins
-          (<code>apps.cytoscape.org</code> and its staging counterpart), which
-          does not include <code>cytoscape.org</code> &mdash; where this site
-          is served from.
+          <strong>It scaffolds the app,</strong> writes the code from the
+          recipes, and builds and checks it.
+        </li>
+        <li>
+          <strong>It gives you an install link.</strong> The link opens a shared
+          Cytoscape Web for development, or your own if you run one.
+        </li>
+        <li>
+          <strong>You click Allow, then Install.</strong> Chrome asks whether the
+          site may &ldquo;access other apps and services on this device&rdquo;.
+          That is your app, served from your computer.
+        </li>
+        <li>
+          <strong>You try it and ask for changes.</strong> Open a network, then
+          open the side panel with the small arrow at the top right. Tell the
+          agent what to change, and reload the page after each change.
+        </li>
+      </ol>
+      <figure>
+        <img
+          src="images/gene-finder.png"
+          width="1600"
+          height="955"
+          alt="The app that a coding agent made from the prompt: a panel at the right with four pasted gene symbols, a count of 3 matched out of 4, and one listed as not found. The three matching nodes are orange in the network."
+        />
+        <figcaption>
+          What Claude Code made from this prompt, in Cytoscape Web 1.1.1. Your
+          agent's version will look different.
+        </figcaption>
+      </figure>
+      <div class="button-row">
+        <a class="button" href="https://github.com/cytoscape/cytoscape-web-app-examples/blob/main/guides/build-with-an-agent.md"
+        >Read the full guide</a>
+        <a class="button secondary" href="https://github.com/cytoscape/cytoscape-web-app-examples">View on GitHub</a>
+        <a class="button secondary" href="https://web.cytoscape.org"
+        >Open Cytoscape Web</a>
+      </div>
+
+      <div class="notice">
+        <strong>Before you install or share an app:</strong> an app runs with the
+        full privileges of Cytoscape Web. There is no sandbox and no signature
+        check, and an app can read the user's credentials. Install only apps that
+        you trust. Nothing here is ready for production work yet.
+      </div>
+
+      <h2>What to ask for</h2>
+      <p>
+        Use one of these in place of the last three lines of the prompt, or write
+        your own:
+      </p>
+      <ul class="steps">
+        <li>
+          <strong>Color the nodes by a column.</strong> &ldquo;Add a menu item
+          that colors the nodes by their <code>score</code> column, from blue to
+          red.&rdquo;
+        </li>
+        <li>
+          <strong>Put your own data on a network.</strong> &ldquo;Add a panel
+          where I choose a TSV file with the columns <code>gene</code> and
+          <code>log2fc</code>. Match <code>gene</code> to the node names, and
+          color the nodes by <code>log2fc</code>, from blue to red. List the genes
+          that are not in the network.&rdquo;
+        </li>
+        <li>
+          <strong>Look closer at a part of a network.</strong> &ldquo;Add a panel
+          about the nodes I have selected: how many there are, how many edges run
+          between them, and their average degree. Add a button that makes a new
+          network from them.&rdquo;
+        </li>
+        <li>
+          <strong>See a network in another way.</strong> &ldquo;Add a panel that
+          shows the current network as a treemap, for networks that are
+          hierarchies. Size each box by the number of leaves under it. When I
+          click a box, select its node.&rdquo;
         </li>
       </ul>
       <p>
-        <strong>Building your own app? Start here instead</strong> &mdash; no
-        clone, and nothing in the host repository to edit:
+        We gave each of these to Claude Code or Codex once, in December 2026, and
+        the app it made worked in Cytoscape Web 1.1.1. Your agent will write its
+        own version, so check the result yourself.
       </p>
-      <pre><code>npm create cytoscape-app my-app
-cd my-app &amp;&amp; npm run dev</code></pre>
-      <p>
-        The dev server prints a link that installs your app into a running local
-        host. <strong>Developer Preview</strong> &mdash; an app runs with the
-        host's full privileges, with no sandbox and no signature verification,
-        so nothing here is ready to carry production work yet.
-      </p>
-      <p>
-        <strong>To run these examples,</strong> clone the repository and start
-        the host and the apps side by side; the host's dev server already lists
-        them:
-      </p>
-      <pre><code># Terminal 1 — the host
-cd cytoscape-web &amp;&amp; npm run dev
 
-# Terminal 2 — the app you want to try
-cd cytoscape-web-app-examples &amp;&amp; npm run dev:hello-world</code></pre>
+      <h2>Two kinds of apps</h2>
       <p>
-        Then open <a href="http://localhost:5500">localhost:5500</a>. Cytoscape
-        Web 1.1.1 and later turn the listed apps on by themselves, except one
-        you turned off earlier; on 1.1.0, enable the app under
-        <strong>Apps &rarr; Manage Apps&hellip;</strong>. See
+        <strong>TypeScript apps</strong> run inside Cytoscape Web and add panels,
+        menu entries and right-click actions. This site is about them.
+        <strong>Service apps</strong> are web services, in any language, that
+        receive network or table data and return a result for Cytoscape Web to
+        apply. One may fit better if your analysis already exists in Python or R:
+        see the
         <a
-          href="https://github.com/cytoscape/cytoscape-web-app-examples/blob/main/guides/getting-started.md"
-        >the getting-started guide</a> for the full walkthrough.
+          href="https://github.com/cytoscape/cytoscape-web/wiki/Specification-for-Service-App-in-Cytoscape-Web-(draft-v2)"
+        >service app specification</a>.
       </p>
 
-      <h2>Example Apps</h2>
+      <h2>Share your app</h2>
+      <p>
+        Ask your agent to package the app for the
+        <a href="https://apps.cytoscape.org/apps/platform/web/"
+        >Cytoscape App Store</a>. It makes a zip file, which
+        <a href="https://github.com/cytoscape/cytoscape-web-app-examples/blob/main/guides/getting-started.md#submit-it"
+        >you upload</a>. The Store reviews the app and hosts it.
+      </p>
+
+      <h2>Example apps</h2>
+      <p>
+        Four finished apps, for you or your agent to read. A new app does not
+        start as a copy of one: the agent, or
+        <code>npm create cytoscape-app</code>, makes a new project.
+      </p>
 
       <div class="card">
         <h3>project-template</h3>
         <div class="meta">
           <span>Federation: template</span>
-          <span>Start here</span>
+          <span>One of each</span>
         </div>
         <p>
-          The minimal starter app &mdash; one panel, one menu action, and one
-          context menu item. Fork the repository and copy this directory to
-          scaffold your own app.
+          One panel, one menu action, and one context menu item. The templates
+          for new apps are made from it.
         </p>
         <p>
           <strong>App URL:</strong>
@@ -266,7 +380,7 @@ cd cytoscape-web-app-examples &amp;&amp; npm run dev:hello-world</code></pre>
           <span>Full API tour</span>
         </div>
         <p>
-          12 self-contained examples covering every domain API
+          13 self-contained examples covering every domain API
           (<code>WorkspaceApi</code>, <code>ElementApi</code>,
           <code>NetworkApi</code>, <code>SelectionApi</code>,
           <code>ViewportApi</code>, <code>TableApi</code>,
@@ -341,105 +455,55 @@ cd cytoscape-web-app-examples &amp;&amp; npm run dev:hello-world</code></pre>
         </div>
       </div>
 
-      <h2>App API Overview</h2>
+      <h2>Run the examples</h2>
       <p>
-        Every API method returns a discriminated union
-        <code>ApiResult&lt;T&gt;</code> — always check <code>result.success</code>
-        before reading <code>result.data</code>. Plugins import host modules
-        with the <code>cyweb/</code> prefix.
+        The examples run next to a Cytoscape Web of your own. Clone both
+        repositories and start both: <a href="https://github.com/cytoscape/cytoscape-web-app-examples/blob/main/CONTRIBUTING.md#run-the-example-apps"
+        >Run the example apps</a> has the steps.
       </p>
-      <table>
-        <thead>
-          <tr><th>Import</th><th>Purpose</th></tr>
-        </thead>
-        <tbody>
-          <tr><td><code>cyweb/WorkspaceApi</code></td><td>Current network ID, workspace info, switch network</td></tr>
-          <tr><td><code>cyweb/ElementApi</code></td><td>Create / delete nodes and edges, graph traversal</td></tr>
-          <tr><td><code>cyweb/NetworkApi</code></td><td>Create / delete networks, import CX2</td></tr>
-          <tr><td><code>cyweb/SelectionApi</code></td><td>Read and mutate the current selection</td></tr>
-          <tr><td><code>cyweb/ViewportApi</code></td><td>Fit the view to the network, read and write node positions</td></tr>
-          <tr><td><code>cyweb/TableApi</code></td><td>Read and write node/edge attribute tables</td></tr>
-          <tr><td><code>cyweb/VisualStyleApi</code></td><td>Set defaults, bypasses, and mappings</td></tr>
-          <tr><td><code>cyweb/LayoutApi</code></td><td>Run layout algorithms</td></tr>
-          <tr><td><code>cyweb/ExportApi</code></td><td>Export the network as CX2</td></tr>
-          <tr><td><code>cyweb/EventBus</code></td><td>Subscribe to host events via <code>useCyWebEvent</code></td></tr>
-          <tr><td><code>cyweb/AppIdContext</code></td><td>Per-app resource &amp; context menu APIs</td></tr>
-          <tr><td><code>cyweb/ApiTypes</code></td><td>TypeScript types for all of the above</td></tr>
-        </tbody>
-      </table>
-
-      <h3>EventBus Events</h3>
-      <table>
-        <thead><tr><th>Event</th><th>Fires when</th></tr></thead>
-        <tbody>
-          <tr><td><code>network:created</code></td><td>A new network is added to the workspace</td></tr>
-          <tr><td><code>network:deleted</code></td><td>A network is removed</td></tr>
-          <tr><td><code>network:switched</code></td><td>The user navigates to a different network</td></tr>
-          <tr><td><code>selection:changed</code></td><td>Node or edge selection changes</td></tr>
-          <tr><td><code>layout:started</code></td><td>A layout algorithm begins</td></tr>
-          <tr><td><code>layout:completed</code></td><td>A layout algorithm finishes</td></tr>
-          <tr><td><code>style:changed</code></td><td>A visual style property changes</td></tr>
-          <tr><td><code>data:changed</code></td><td>Node or edge attribute data changes</td></tr>
-        </tbody>
-      </table>
-
-      <h2>Build Your Own App</h2>
       <p>
-        To build a new app, run <code>npm create cytoscape-app my-app</code>.
-        The generated project builds, verifies and tests as it stands, and its
-        dev server prints a link that installs it into a running local host
-        &mdash; nothing in the host repository is edited. The
-        <a href="https://github.com/cytoscape/cytoscape-web-app-examples">repository</a>
-        README covers the APIs, the example apps, and publishing.
+        They cannot be installed into
+        <a href="https://web.cytoscape.org">web.cytoscape.org</a> from this site,
+        for two reasons. The install form takes the URL of a manifest with one
+        app, not of a <code>remoteEntry.js</code>. And it accepts apps only from
+        the App Store's own addresses, which this site is not one of.
       </p>
-      <div class="button-row">
-        <a
-          class="button"
-          href="https://github.com/cytoscape/cytoscape-web-app-examples#readme"
-        >Developer README</a>
-        <a
-          class="button secondary"
-          href="https://github.com/cytoscape/cytoscape-web-app-examples/tree/main/guides"
-        >Developer Guides</a>
-        <a
-          class="button secondary"
-          href="https://github.com/cytoscape/cytoscape-web-app-examples/tree/main/project-template"
-        >project-template Source</a>
-      </div>
 
       <h2>Documentation</h2>
       <ul>
         <li>
+          <a href="https://github.com/cytoscape/cytoscape-web-app-examples/blob/main/guides/build-with-an-agent.md"
+          >Build an App with a Coding Agent</a>: how to describe an app, try it,
+          check it and share it
+        </li>
+        <li>
+          <a href="https://github.com/cytoscape/cytoscape-web-app-examples/blob/main/cookbook/README.md">Cookbook</a>: the recipes
+          that agents work from, one per task
+        </li>
+        <li>
+          <a href="https://github.com/cytoscape/cytoscape-web-app-examples/blob/main/guides/troubleshooting.md">Troubleshooting</a>:
+          errors, with their causes and fixes
+        </li>
+        <li>
+          <a href="https://github.com/cytoscape/cytoscape-web-app-examples/blob/main/guides/getting-started.md">Getting Started</a>:
+          the same path by hand
+        </li>
+        <li>
+          <a href="https://github.com/cytoscape/cytoscape-web-app-examples/blob/main/guides/architecture-overview.md#host-exposes-reference"
+          >Architecture Overview</a>: the <code>cyweb/*</code> APIs and the
+          events, and how an app connects to the host
+        </li>
+        <li>
           <a
             href="https://github.com/cytoscape/cytoscape-web/blob/v1.1.1/src/app-api/api_docs/Api.md"
-          >App API Reference</a>
-          &mdash; complete reference for all domain APIs, ResourceApi, EventBus,
-          error codes, and lifecycle
+          >App API reference</a>: every method, event and error code
         </li>
         <li>
-          <a
-            href="https://github.com/cytoscape/cytoscape-web/blob/development/docs/design/module-federation/specifications/app-api-specification.md"
-          >App API Specification</a>
-          &mdash; full design document for the 10 domain APIs
-        </li>
-        <li>
-          <a
-            href="https://github.com/cytoscape/cytoscape-web/blob/development/docs/design/module-federation/specifications/app-resource-registration-specification.md"
-          >Resource Registration Specification</a>
-          &mdash; slot model, lifecycle, cleanup, error boundaries
-        </li>
-        <li>
-          <a
-            href="https://github.com/cytoscape/cytoscape-web-app-examples/tree/main/guides"
-          >Developer Guides</a>
-          &mdash; getting started, architecture, registration patterns,
-          lifecycle, troubleshooting
-        </li>
-        <li>
-          <a
-            href="https://github.com/cytoscape/cytoscape-web/blob/development/packages/api-types/CHANGELOG.md"
-          ><code>@cytoscape-web/api-types</code> CHANGELOG</a>
-          &mdash; version history for the types package
+          For agents:
+          <a href="https://cytoscape.org/cytoscape-web-app-examples/llms.txt"
+          >llms.txt</a>, and
+          <a href="https://cytoscape.org/cytoscape-web-app-examples/llms-full.txt"
+          >llms-full.txt</a> with every recipe in full
         </li>
       </ul>
     </div>
@@ -455,5 +519,20 @@ cd cytoscape-web-app-examples &amp;&amp; npm run dev:hello-world</code></pre>
         >MIT License</a>
       </div>
     </footer>
+
+    <script>
+      const status = document.getElementById('copied')
+      document.getElementById('copy').addEventListener('click', async () => {
+        const code = document.getElementById('prompt')
+        try {
+          await navigator.clipboard.writeText(code.textContent)
+          status.textContent = 'Copied. Paste it to your agent.'
+        } catch {
+          // No clipboard access: select the text, so that one key copies it.
+          getSelection().selectAllChildren(code)
+          status.textContent = 'Selected. Press Ctrl+C, or Command+C on a Mac.'
+        }
+      })
+    </script>
   </body>
 </html>

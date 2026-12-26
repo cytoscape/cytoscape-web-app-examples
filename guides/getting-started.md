@@ -1,8 +1,15 @@
 # Getting Started — Cytoscape Web App Development
 
-This guide walks you through creating a Cytoscape Web app from scratch.
-By the end, you will have a running plugin with a panel, a menu item, and
-a context menu action — all loaded into the host via Module Federation.
+> **We recommend that you build your app with a coding agent.** Start with
+> [Build an App with a Coding Agent](./build-with-an-agent.md): it needs one
+> prompt, and no TypeScript.
+
+This guide is the same path by hand. Read it to write an app yourself, to
+understand what your agent wrote, or to look up one step: packaging, submitting
+to the App Store, or running against a shared host.
+
+By the end, you will have a running app with a panel, a menu item, and a context
+menu action, all loaded into the host via Module Federation.
 
 > **Prerequisites:** Node.js 24+ (see `.nvmrc`), npm 10+, familiarity with
 > React and TypeScript.

@@ -105,6 +105,19 @@ nothing here was checked against it.
 
 ## 7. The shortest way to see one work
 
+Give a coding agent the task, in an empty folder:
+
+```
+Read https://cytoscape.org/cytoscape-web-app-examples/llms.txt
+and build a Cytoscape Web app.
+Add a menu item that colors the nodes by their `score` column, from blue to red.
+```
+
+It makes the app, finds and copies the recipe, and gives you the install link.
+[Build an App with a Coding Agent](../guides/build-with-an-agent.md) says more.
+
+By hand:
+
 ```bash
 npm create cytoscape-app my-app -- --template menu
 cd my-app

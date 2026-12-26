@@ -1,115 +1,40 @@
-# Cytoscape Web App — Starter Template
+# project-template
 
-A ready-to-use Cytoscape Web plugin with a panel, a menu action, and a
-context menu item. Copy this directory to scaffold a new app.
+A small, complete Cytoscape Web app with a panel, a menu action, and a context
+menu item. The templates of `create-cytoscape-app` are made from this directory,
+so a new app starts with the same files.
+
+**To build an app of your own, do not start here.** Give a coding agent one
+prompt, as in [Build an App with a Coding Agent](../guides/build-with-an-agent.md).
+To write it by hand, run `npm create cytoscape-app my-app` and follow
+[Getting Started](../guides/getting-started.md). Both fill in your app's name and
+port for you.
 
 | Field | Value |
 |---|---|
-| Federation name | `template` (change this) |
-| Dev server port | `5555` (change this) |
+| Federation name | `template` |
+| Dev server port | `5555` |
 | Entry point | `template@http://localhost:5555/remoteEntry.js` |
 
 ---
 
-## Quick start
+## Run it
 
-**Most people should use the generator instead** — it does everything below and
-fills in the identity for you:
-
-```bash
-npm create cytoscape-app my-app
-```
-
-This directory is the worked example the generator's `full` template is built
-from. To start from it by hand:
+From the root of this repository, once the packages are built
+([Run the example apps](../CONTRIBUTING.md#run-the-example-apps)):
 
 ```bash
-cp -r project-template my-app
-cd my-app
-npm install
-npm run dev
+npm run dev:project-template
 ```
 
-The dev server prints the link that installs your app into a local host:
+The dev server prints a link that installs the app into a local host. Start the
+host from your [cytoscape-web](https://github.com/cytoscape/cytoscape-web)
+checkout (`npm run dev` there), open the link, and click **Install**.
+**Apps → Manage Apps...** lists the app, with a switch to turn it off.
 
-```
-  Cytoscape Web app template — http://localhost:5555
-
-  Install it into a local host:
-  http://localhost:5500/?installApp=http://localhost:5555/cyweb-app.json
-```
-
-In a second terminal, start the host from your
-[cytoscape-web](https://github.com/cytoscape/cytoscape-web) checkout
-(`npm run dev` there), open that URL, and confirm the install. The app is on as soon as you confirm; **Apps → Manage Apps...**
-lists it, with a switch to turn it off.
-
-**You do not edit anything in the host repository.** The host has accepted a
-manifest URL through `?installApp=` all along; the dev server serves yours at
-`/cyweb-app.json`, generated from your `package.json` on every request, so it
+**You do not edit anything in the host repository.** The dev server describes the
+app at `/cyweb-app.json`, generated from `package.json` on every request, so it
 cannot go stale when you change the port or the version.
-
----
-
-## What to change after copying
-
-### 1. `package.json`
-
-```json
-{
-  "name": "@you/my-app",
-  "version": "0.1.0",
-  "description": "What your app does — shown in Manage Apps",
-  "cyweb": {
-    "id": "myApp",
-    "displayName": "My App",
-    "port": 6001
-  }
-}
-```
-
-That is your app's whole identity, and it is written **once**. `cyweb.id` is the
-Module Federation container name, the `CyApp.id` and the id the host registers,
-all at the same time — before this block those were three separate strings that
-had to be kept in agreement by hand.
-
-Pick a port nothing else uses, and not `6000`: browsers block it. The examples
-occupy 2222, 3333, 5555, 6100 and 7001, and the host takes 5500.
-
-### 2. `vite.config.ts`
-
-Nothing. It is three lines and it reads the block above:
-
-```ts
-import { defineCyWebApp } from '@cytoscape-web/app-runtime/vite'
-
-export default defineCyWebApp(import.meta.url)
-```
-
-The federation wiring lives in `@cytoscape-web/app-runtime`, because four parts
-of it are load-bearing and each fails in a way that is hard to read — an ESM
-remote type, a production entry that is a sentinel rather than a URL, the
-runtime plugin that resolves the host, and five shared singletons that must
-match the host exactly. The comments in the file say what each one does.
-
-Need a plugin, an alias or a `define`? Pass `{ vite: { … } }`; it is merged
-last. Touching a field the SDK owns fails the build and names the path.
-
-### 3. `src/TemplateApp.tsx`
-
-- `resources` → add or remove panels and menu items
-- `mount()` → customize the context menu item, or add more (edge, canvas)
-- `unmount()` → clean up any event listeners you registered
-
-Identity is already handled: `id`, `displayName`, `version` and `description`
-arrive from `virtual:cyweb-app-meta`, which the build fills in from
-`package.json`. Do not import `package.json` directly — that pulls the whole
-file, `devDependencies` included, into your browser bundle to read one string.
-
-### 4. `src/components/` and `src/menuActions.ts`
-
-- `components/TemplatePanel.tsx` → replace with your panel UI
-- `menuActions.ts` → replace with your menu action
 
 ---
 
@@ -156,6 +81,78 @@ highlight them. The registration lives in `src/contextMenus.ts`.
 
 To add more items, create a new function in `contextMenus.ts` and call it
 from `mount()`. Items are auto-cleaned when the app is disabled.
+
+---
+
+## If you copy it by hand
+
+The copy goes outside this repository. From its root:
+
+```bash
+cp -r project-template ../my-app
+cd ../my-app
+npm install
+```
+
+This gives you the same shape as the scaffolder. You then change these yourself.
+
+### 1. `package.json`
+
+```json
+{
+  "name": "@you/my-app",
+  "version": "0.1.0",
+  "description": "What your app does — shown in Manage Apps",
+  "cyweb": {
+    "id": "myApp",
+    "displayName": "My App",
+    "port": 6001
+  }
+}
+```
+
+That is your app's whole identity, and it is written **once**. `cyweb.id` is the
+Module Federation container name, the `CyApp.id` and the id the host registers,
+all at the same time — before this block those were three separate strings that
+had to be kept in agreement by hand.
+
+Pick a port nothing else uses, and not `6000`: browsers block it. The examples
+occupy 2222, 3333, 5555 and 7001, and the host takes 5500.
+
+### 2. `vite.config.ts`
+
+Nothing. It is three lines and it reads the block above:
+
+```ts
+import { defineCyWebApp } from '@cytoscape-web/app-runtime/vite'
+
+export default defineCyWebApp(import.meta.url)
+```
+
+The federation wiring lives in `@cytoscape-web/app-runtime`, because four parts
+of it are load-bearing and each fails in a way that is hard to read — an ESM
+remote type, a production entry that is a sentinel rather than a URL, the
+runtime plugin that resolves the host, and five shared singletons that must
+match the host exactly. The comments in the file say what each one does.
+
+Need a plugin, an alias or a `define`? Pass `{ vite: { … } }`; it is merged
+last. Touching a field the SDK owns fails the build and names the path.
+
+### 3. `src/TemplateApp.tsx`
+
+- `resources` → add or remove panels and menu items
+- `mount()` → customize the context menu item, or add more (edge, canvas)
+- `unmount()` → clean up any event listeners you registered
+
+Identity is already handled: `id`, `displayName`, `version` and `description`
+arrive from `virtual:cyweb-app-meta`, which the build fills in from
+`package.json`. Do not import `package.json` directly — that pulls the whole
+file, `devDependencies` included, into your browser bundle to read one string.
+
+### 4. `src/components/` and `src/menuActions.ts`
+
+- `components/TemplatePanel.tsx` → replace with your panel UI
+- `menuActions.ts` → replace with your menu action
 
 ---
 

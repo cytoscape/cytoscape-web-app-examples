@@ -4,6 +4,9 @@ Higher-level workflow examples that go beyond the per-API demos in
 `hello-world`. Useful when you want to see how multiple APIs and host
 events combine into a single user-facing feature.
 
+These are examples to read. To build an app of your own, see
+[Build an App with a Coding Agent](../guides/build-with-an-agent.md).
+
 | Field | Value |
 |---|---|
 | Federation name | `networkWorkflows` |
@@ -49,10 +52,10 @@ cd ../cytoscape-web
 npm install
 npm run dev                 # → http://localhost:5500
 
-# Terminal 2 — start this plugin
-cd cytoscape-web-app-examples/network-workflows
+# Terminal 2 — start this plugin, from the root of this repository
 npm install
-npm run dev                  # → http://localhost:7001
+npm run build:sdk            # once
+npm run dev:network-workflows   # → http://localhost:7001
 ```
 
 Open `http://localhost:5500`. Cytoscape Web 1.1.1 and later turn
@@ -105,5 +108,6 @@ contract and origin-allowlist logic.
 ## Further reading
 
 - [hello-world/](../hello-world/) — per-API reference with 13 self-contained examples
-- [project-template/](../project-template/) — minimal starter for new apps
+- [project-template/](../project-template/) — the app that the scaffolder's templates
+  are made from
 - [guides/](../guides/) — App Developer Guide

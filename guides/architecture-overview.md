@@ -1,7 +1,9 @@
 # Architecture Overview
 
-This document explains how Cytoscape Web apps connect to the host
-and the key architectural concepts you need to understand.
+This document explains how Cytoscape Web apps connect to the host, and lists the
+APIs and events an app can use. It is reference material, for people who write or
+review app code and for their coding agents. To build an app without writing the
+code, see [Build an App with a Coding Agent](./build-with-an-agent.md).
 
 ---
 
@@ -340,7 +342,21 @@ These modules are available via the `cyweb/` prefix:
 
 > **Legacy exposes** (`cyweb/NetworkStore`, `cyweb/TableStore`, etc.) are
 > internal Zustand stores. Prefer the API hooks above — they return
-> `ApiResult<T>` and provide a stable, documented contract.
+> `ApiResult<T>` and provide a stable, documented contract. In older code,
+> replace `useNetworkStore` with `useNetworkApi`, `useTableStore` with
+> `useTableApi`, and `useWorkspaceStore` with `useWorkspaceApi`.
+
+### Full Reference
+
+| Document | Covers |
+|----------|--------|
+| [App API reference](https://github.com/cytoscape/cytoscape-web/blob/v1.1.1/src/app-api/api_docs/Api.md) | Every method and event, error codes, and the lifecycle |
+| [`@cytoscape-web/api-types`](https://www.npmjs.com/package/@cytoscape-web/api-types) ([changelog](https://github.com/cytoscape/cytoscape-web/blob/development/packages/api-types/CHANGELOG.md)) | The TypeScript declarations |
+| [App API specification](https://github.com/cytoscape/cytoscape-web/blob/development/docs/design/module-federation/specifications/app-api-specification.md) | The design of the domain APIs |
+| [Resource registration specification](https://github.com/cytoscape/cytoscape-web/blob/development/docs/design/module-federation/specifications/app-resource-registration-specification.md) ([minimal app](https://github.com/cytoscape/cytoscape-web/blob/development/docs/design/module-federation/examples/app-resource-registration-minimal-app.md)) | Slots, lifecycle, cleanup and error boundaries |
+
+The reference is linked at the 1.1.1 release. The same file on the host's
+`development` branch already describes methods that no released host has.
 
 ---
 
