@@ -78,6 +78,49 @@ const recipeCase: RecipeCase = {
       bypass('nodeBorderWidth', ids.a) === undefined,
       'and sets nothing: all or none',
     )
+
+    // Selected nodes. a and b get the same fill, and only b the same
+    // selection color.
+    const green = '#00ff00'
+    const fill = (id: string): string | null =>
+      ctx.rendered(id, 'background-color')
+    check(
+      apis.visualStyle.setBypass(
+        networkId,
+        'nodeBackgroundColor',
+        [ids.a, ids.b],
+        green,
+      ).success &&
+        apis.visualStyle.setBypass(
+          networkId,
+          'nodeSelectedPaint',
+          [ids.b],
+          green,
+        ).success &&
+        apis.selection.exclusiveSelect(networkId, [ids.a, ids.b], []).success,
+      'a and b are green, and selected',
+    )
+    await ctx.waitFor(
+      () => fill(ids.a) === 'rgb(255,255,0)',
+      'a selected node is yellow, whatever its fill',
+    )
+    check(
+      fill(ids.b) === 'rgb(0,255,0)',
+      'with nodeSelectedPaint set too, it is green',
+    )
+    check(
+      highlightWithBypass(apis, networkId, [ids.a]).success,
+      'a selected node can be highlighted',
+    )
+    await ctx.waitFor(
+      () => ctx.rendered(ids.a, 'border-width') === '6px',
+      'the border shows while the node is selected',
+    )
+    check(apis.selection.clearSelection(networkId).success, 'none is selected')
+    await ctx.waitFor(
+      () => fill(ids.a) === 'rgb(0,255,0)' && fill(ids.b) === 'rgb(0,255,0)',
+      'the fill shows once nothing is selected',
+    )
   },
 }
 

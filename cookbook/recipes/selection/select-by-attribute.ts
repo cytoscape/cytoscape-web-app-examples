@@ -35,6 +35,10 @@
  * - **A list column** passes the whole list to `test`.
  * - **`test` must not throw.** If it does, the recipe stops before selecting
  *   anything and returns `RECIPE_TEST_THREW`.
+ * - **Selected nodes do not show their own color.** The host fills them with
+ *   `nodeSelectedPaint`, yellow by default, and draws selected edges in
+ *   `edgeSelectedPaint`, red by default. To select nodes and color them, see
+ *   `style/highlight-with-bypass`.
  * - **On 1.1.0, changing the selection from code shows hidden elements again
  *   on the canvas.** See `style/hide-by-threshold`. 1.1.1 fixes this.
  *
