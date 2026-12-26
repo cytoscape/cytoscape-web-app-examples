@@ -293,19 +293,32 @@ export const validateSpec = (spec: ScaffoldSpec): string[] => {
   return problems
 }
 
-/** True if something is already listening on `port` at localhost. */
-export const isPortFree = async (port: number): Promise<boolean> =>
+/** True if something accepts a connection on `port` at `host`. */
+const isListening = (port: number, host: string): Promise<boolean> =>
   new Promise((resolvePromise) => {
-    const socket = createConnection({ port, host: '127.0.0.1' })
-    const done = (free: boolean): void => {
+    const socket = createConnection({ port, host })
+    const done = (listening: boolean): void => {
       socket.destroy()
-      resolvePromise(free)
+      resolvePromise(listening)
     }
     socket.setTimeout(300)
-    socket.once('connect', () => done(false))
-    socket.once('timeout', () => done(true))
-    socket.once('error', () => done(true))
+    socket.once('connect', () => done(true))
+    socket.once('timeout', () => done(false))
+    socket.once('error', () => done(false))
   })
+
+/**
+ * True if nothing is listening on `port` at localhost.
+ *
+ * Both loopback addresses are asked. Vite listens on the one that `localhost`
+ * resolves to, which is `::1` on macOS, so asking only `127.0.0.1` missed the
+ * dev server of another app.
+ */
+export const isPortFree = async (port: number): Promise<boolean> => {
+  const hosts = ['127.0.0.1', '::1']
+  const taken = await Promise.all(hosts.map((host) => isListening(port, host)))
+  return !taken.includes(true)
+}
 
 /**
  * First usable port from 6000: free, unclaimed by an example app, and one a
