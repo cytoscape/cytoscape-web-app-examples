@@ -147,6 +147,15 @@ describe('scaffold', () => {
     )
   })
 
+  it.each(TEMPLATES)('gives Claude Code the same context in the %s project', (template) => {
+    // Claude Code skips AGENTS.md when a folder above the project has a
+    // CLAUDE.md. Only the import is asserted: a second copy of the text would
+    // drift from the first.
+    const s = spec({ template })
+    scaffold(s, templatesRoot)
+    expect(readFileSync(join(s.targetDir, 'CLAUDE.md'), 'utf8')).toBe('@AGENTS.md\n')
+  })
+
   it('leaves no TODO marker behind', () => {
     // Everything the template's TODOs pointed at is now filled in by the
     // generator, so shipping one would be an instruction to edit something

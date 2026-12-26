@@ -39,7 +39,7 @@ Options
   --id <name>             Module Federation container name and CyApp.id.
                           A JavaScript identifier. Default: from the directory
   --package-name <name>   npm package name.        Default: the directory name
-  --display-name <text>   Shown in App Settings.   Default: from --id
+  --display-name <text>   Shown in Manage Apps.    Default: from --id
   --description <text>    One line, shown with it. Default: a placeholder
   --version <semver>      Default: 0.1.0
   --port <number>         Dev server port. Default: the first usable one from
@@ -221,6 +221,12 @@ process.stdout.write(`
 Next:
 
   cd ${targetDir}${noInstall ? `\n  ${pm} install` : ''}
+
+Start your coding agent there, and say what the app should do. AGENTS.md tells it
+how a Cytoscape Web app works.
+
+By hand:
+
   ${pm} run dev
 
 The dev server prints a link that installs this app into a Cytoscape Web running

@@ -1,10 +1,40 @@
 # create-cytoscape-app
 
-Scaffold an app for [Cytoscape Web](https://web.cytoscape.org).
+Makes a new app for [Cytoscape Web](https://web.cytoscape.org): a small project
+that already works, for you or your coding agent to change.
+
+## With a coding agent
+
+This is the way we recommend. You do not install or run this package yourself.
+Make an empty folder, start a coding agent in it, such as Claude Code or Codex,
+and paste this prompt. Keep the first two lines, and replace the others with what
+your app should do:
+
+```
+Read https://cytoscape.org/cytoscape-web-app-examples/llms.txt
+and build a Cytoscape Web app.
+Add a panel where I can paste gene symbols.
+Select and color the matching nodes.
+Show how many matched and which were not found.
+```
+
+The agent runs this package, writes and checks the app, and gives you a link that
+installs it.
+[Build an App with a Coding Agent](https://github.com/cytoscape/cytoscape-web-app-examples/blob/main/guides/build-with-an-agent.md)
+goes through each step.
+
+## By hand
+
+You need Node.js 24 or newer.
 
 ```bash
 npm create cytoscape-app my-app
+cd my-app
+npm run dev                       # prints the link that installs it into a host
 ```
+
+[Getting Started](https://github.com/cytoscape/cytoscape-web-app-examples/blob/main/guides/getting-started.md)
+continues from there.
 
 > `npm create` may run a **cached** copy of this package rather than fetching
 > the current one, so a version you ran before is what you keep getting. Name
@@ -20,9 +50,9 @@ npm create cytoscape-app my-app
 
 ## Non-interactive
 
-Every prompt has a flag, and `--yes` never asks. This is a requirement rather
-than a convenience: a large share of the people this exists for drive it through
-an LLM, and a prompt with no flag equivalent makes that path unusable.
+Every question has a flag, and `--yes` never asks. This is a requirement rather
+than a convenience: a coding agent often runs this package, and a question without
+a flag would stop it.
 
 ```bash
 npm create cytoscape-app my-app -- \
@@ -42,7 +72,7 @@ npm create cytoscape-app my-app -- \
 | `--template` | `panel` |
 | `--pm` | `npm`, or `pnpm` |
 | `--no-install` | skip dependency installation |
-| `--yes`, `-y` | accept every default; never prompt |
+| `--yes`, `-y` | accept every default; never ask |
 
 Directory name, package name, display name and app id are **four different
 things**. Set them separately, or let each default from the one before.
@@ -76,16 +106,15 @@ my-app/
 ├── src/components/       ← your UI
 ├── test/                 ← a smoke test that runs with no browser and no host
 ├── AGENTS.md             ← context for coding agents
+├── CLAUDE.md             ← one line, which gives Claude Code the same context
 └── README.md
 ```
 
-Then:
+To change the app later, start your agent in this folder and say what to change.
 
-```bash
-cd my-app
-npm run dev                       # prints the link that installs it into a host
-npm run build && npx cyweb-app verify
-```
+The checks are `npm run typecheck`, `npm test`, `npm run build` and
+`npm run verify`. The last one reads the build, and says whether a host can load
+it.
 
 `npm run dev` serves an app manifest and prints a `?installApp=` link. Opening it
 installs the app into a Cytoscape Web running on your machine, the host —

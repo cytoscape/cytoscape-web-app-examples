@@ -252,9 +252,9 @@ establishes.
       loaded its app there in a headless browser. Clicking **Allow** in Chrome by
       hand is still to be tried*
 - [x] No remaining occurrence of `App Settings` or `jest.mock` in the README, the
-      guides, the landing page, or the READMEs of the apps and packages. The
-      scaffolder's `--help` still says App Settings, and so do comments in four
-      source files. The App Store part no longer applies: see the update in 0.3
+      guides, the landing page, or the READMEs of the apps and packages, nor in the
+      scaffolder's `--help` from 0.4.7. Comments in four source files still say App
+      Settings. The App Store part no longer applies: see the update in 0.3
 
 ### Agent acceptance test (D-6)
 
@@ -278,6 +278,15 @@ column "In Cytoscape Web".
 | "Add a panel that shows the current network as a treemap, for networks that are hierarchies. Size each box by the number of leaves under it. When I click a box, select its node." | Codex | 143 s | ✅ There is no recipe for this. It added `d3-hierarchy`; 5 tests | ✅ 8, 4, 3 and 1 leaves, with areas in the ratio 4 : 3 : 1. A click selects the node. A network that is not a hierarchy gets an explanation |
 | "Start the development server again. Then add a button that copies the symbols that were not found." In the folder of the first app, in a new session | Claude Code | 27 s | ✅ Needed only the app's own `AGENTS.md`; 11 tests | ✅ The button copies the two symbols that are not in the network |
 | "I use Cytoscape Web, and I found this project: *(address of the README)*. Make me an app that adds a menu item to select the nodes that have no edges." | Codex | 71 s | ✅ Went from the README to `llms.txt` and the scaffolder, and did not clone the repository; 4 tests | ✅ Selects the two nodes without edges, and no others |
+
+With the files of `create-cytoscape-app@0.4.7`, on the same day, in a new project
+made from its tarball. The Claude Code project was inside a folder that has a
+`CLAUDE.md` of its own:
+
+| Prompt | Agent | Time | Checks | In Cytoscape Web |
+|---|---|---|---|---|
+| "Start the development server, and give me the install link. Then replace the placeholder panel with one that shows how many nodes and edges the current network has." | Claude Code | 34 s | ✅ 3 tests. It gave the steps, one thing to try, and said that it had not opened the app in Cytoscape Web | ✅ 24 nodes and 27 edges, then 23 and 26 after one node was deleted |
+| The same | Codex | 70 s | ✅ 3 tests. The same three things in its last message | ✅ 24 nodes, then 23 |
 
 Every new app passed its type check, tests, build and `cyweb-app verify` (27
 checks). What the runs also showed:
