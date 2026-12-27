@@ -580,7 +580,8 @@ and committed into `docs/`, never generated in a workflow (design D-13).
       `--check-merge` on it, which fails when the merge is the last commit to change
       `cookbook/` or `guides/`
 - [x] `scripts/manifest.mjs`: `llms.txt` and `llms-full.txt` join `RESERVED_PUBLISH_PATHS`
-- [x] `deploy-pages.yml` is **not** changed: its output is never served
+- [x] `deploy-pages.yml` is **not** changed. *(Corrected on 2026-12-26: it said that the
+      workflow's output is never served. It is, as the first merge into `main` below shows.)*
 - [x] **The files are committed**, in two steps as WRITING-RECIPES.md describes: the
       sources, then the two files alone. First pinned to `46ebe17` (`3a8ec14`); after the
       review of #28, regenerated for `d418a9c` (`0b66856`). `--check` finds them current
