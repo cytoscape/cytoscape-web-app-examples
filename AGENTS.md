@@ -333,13 +333,14 @@ Three checks cover three different things, and none substitutes for another:
 | --- | --- | --- |
 | `npm run verify:federation` | `dist/` | a wrong federation shape at build time |
 | `npm run preflight:host -- <hostUrl>` | the host | a host that publishes no usable descriptor |
-| `npm run preflight:apps -- <hostUrl> <appsBase>` | the **served** apps | anything the serving layer breaks |
+| `npm run preflight:apps -- <hostUrl> <appsBase>` | the **served** apps, in that host | anything the serving layer breaks, and a host whose React, MUI or Emotion is outside the range the apps were built for |
 
 The third runs a real `import()` inside a real host page — the only way a
 missing transitive chunk is visible. `.github/workflows/verify-published-apps.yml`
 runs it after a push, and finishes before the second publication: it tests the
 apps that are committed in `docs/`. It can only *detect*, because the first
-publication does not wait for any workflow.
+publication does not wait for any workflow. It also runs once a day, because the
+host can change without a push here. Each run uses dev1 and production.
 
 ---
 

@@ -88,7 +88,18 @@ sees a fault in how the apps are served. That has happened: GitHub Pages ran
 `docs/` through Jekyll, which drops every path that starts with `_`, and the
 `_virtual_mf-*` file that each app imports first answered 404 while both checks
 passed. `preflight:apps` loads each published app with a real `import()` inside a
-real host page. Add `--selftest` to see that it can still fail.
+real host page.
+
+It also compares the versions of React, MUI and Emotion in that host with the range
+each app was built for. The federation runtime does not: an app gets what the host
+has, and starts without a warning. When the check fails with `[shared]`,
+[shared.ts](packages/app-runtime/src/vite/shared.ts) says what has to change.
+
+The [Verify published apps](.github/workflows/verify-published-apps.yml) workflow
+runs it on dev1 and on production, after a push to `main` and once a day. The daily
+run is there for the host, which can change without a push here.
+
+Add `--selftest` to see that it can still fail.
 
 ## Rebuild the published apps
 
