@@ -366,6 +366,8 @@ _Design: §5 Phase 2, §4.2 (`react`, `exposes`), §4.4 (`CYWEB_SHARED`)_
   - [x] **Soft dependency, and it did not land.** P-1 is still unimplemented, so
         there was nothing to repoint. The fields are generated regardless, and
         P-1 will read `CYWEB_SHARED` directly when it is written
+  - [x] **Written on 2026-12-27.** It reads the ranges from each served app
+        instead. They are the ones `CYWEB_SHARED` had when the app was built
 
 ### Verification (Phase 2)
 

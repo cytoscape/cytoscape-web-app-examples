@@ -114,6 +114,22 @@ Upgrade that count to an assertion over package names and resolved versions agai
 
 Cost: small. Effect: converts a silent field breakage into a red CI run. **Do this first.**
 
+**DONE** (2026-12-27). `preflight-apps.mjs` compares the host's versions with the ranges that
+each served app declares, and its `--selftest` has a case for each way they can disagree. It
+differs from the plan in two points:
+
+- The range comes from the served app, not from `apps.manifest.json` or `CYWEB_SHARED`. The
+  SDK writes it into the build, so an app is judged by what it was built for, also when the
+  SDK has moved on since.
+- The host's versions come from its federation instance, not from the share scope that the
+  count used. Each app that starts adds its own versions to that scope.
+
+Tried against the production host with its React recorded as 19.0.0: the old script passed all
+four apps, and the new one turns down the three that use React.
+
+`Verify published apps` used to run only after a push here, when it is the host that changes.
+It now runs once a day as well, on dev1 and on production.
+
 #### P-2. ~~Check `apiVersion` app-side~~ — **RETRACTED** 【host】
 
 *Revision 1 claimed the app could compare `window.__CYWEB_HOST__.apiVersion` itself and so
