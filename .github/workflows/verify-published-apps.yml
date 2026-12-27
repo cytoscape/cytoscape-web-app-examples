@@ -16,10 +16,14 @@
 #   real — and would also stop Jekyll eating `_`-prefixed chunks in the first
 #   place.
 #
-# The host defaults to dev1, the team's test deployment, because it is the only
-# reachable environment that publishes window.__CYWEB_HOST__ and serves the app
-# from a SUBPATH — production is at `/` and cannot exercise the based-BASE_URL
-# branch of the descriptor.
+# It also runs once a day, because the host can change without a push here. React,
+# MUI and Emotion come from the host, so a new major there can break apps that are
+# already published.
+#
+# It uses two hosts. dev1, the team's test deployment, gets a change of the host
+# first, and serves the app from a SUBPATH: production is at `/` and cannot
+# exercise the based-BASE_URL branch of the descriptor. Production is the one that
+# people use.
 
 name: Verify published apps
 
@@ -31,12 +35,21 @@ on:
       - 'apps.manifest.json'
       - 'scripts/preflight-apps.mjs'
       - '.github/workflows/verify-published-apps.yml'
+  # A change to the check itself, tried on the apps that are published now.
+  pull_request:
+    paths:
+      - 'scripts/preflight-apps.mjs'
+      - '.github/workflows/verify-published-apps.yml'
+  # In UTC, and not on the hour, when GitHub is busiest. GitHub tells whoever last
+  # changed the cron line about a failed run.
+  schedule:
+    - cron: '23 13 * * *'
   workflow_dispatch:
     inputs:
       host:
-        description: 'Cytoscape Web host to load the apps into'
+        description: 'Cytoscape Web host to load the apps into. Empty: dev1 and production'
         required: false
-        default: 'https://dev1.ndexbio.org/cytoscape'
+        default: ''
       appsBase:
         description: 'Base URL the published apps are served from'
         required: false
@@ -47,7 +60,9 @@ permissions:
   pages: read
 
 concurrency:
-  group: verify-published-apps
+  # One group for each event and branch, so that the daily run cannot cancel a run
+  # that waits for Pages.
+  group: verify-published-apps-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -65,7 +80,7 @@ jobs:
     # network several times over.
     timeout-minutes: 30
     env:
-      HOST_URL: ${{ inputs.host || 'https://dev1.ndexbio.org/cytoscape' }}
+      HOST_URLS: ${{ inputs.host || 'https://dev1.ndexbio.org/cytoscape https://web.cytoscape.org' }}
       APPS_BASE: ${{ inputs.appsBase || 'https://cytoscape.org/cytoscape-web-app-examples' }}
       PAGES_WAIT_SECONDS: '900'
     steps:
@@ -132,10 +147,19 @@ jobs:
           done
 
       # Prove the gate can fail before trusting the run below. Reproduces the
-      # 8/5 shape — valid JS, right MIME, 200, missing transitive chunk — with
-      # no network access.
+      # 8/5 shape — valid JS, right MIME, 200, missing transitive chunk — and a
+      # host with the wrong versions, with no network access.
       - name: Self-test the gate
         run: npm run preflight:apps -- --selftest
 
-      - name: Load every published app into the host
-        run: npm run preflight:apps -- "$HOST_URL" "$APPS_BASE"
+      # A host that answers slowly once is not a broken app, so each host gets a
+      # second try.
+      - name: Load every published app into each host
+        run: |
+          failed=0
+          for host in $HOST_URLS; do
+            npm run preflight:apps -- "$host" "$APPS_BASE" ||
+              npm run preflight:apps -- "$host" "$APPS_BASE" ||
+              failed=1
+          done
+          exit $failed

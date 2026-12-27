@@ -339,7 +339,8 @@ The third runs a real `import()` inside a real host page — the only way a
 missing transitive chunk is visible. `.github/workflows/verify-published-apps.yml`
 runs it after a push, and finishes before the second publication: it tests the
 apps that are committed in `docs/`. It can only *detect*, because the first
-publication does not wait for any workflow.
+publication does not wait for any workflow. It also runs once a day, because the
+host can change without a push here. Each run uses dev1 and production.
 
 ---
 

@@ -95,6 +95,10 @@ each app was built for. The federation runtime does not: an app gets what the ho
 has, and starts without a warning. When the check fails with `[shared]`,
 [shared.ts](packages/app-runtime/src/vite/shared.ts) says what has to change.
 
+The [Verify published apps](.github/workflows/verify-published-apps.yml) workflow
+runs it on dev1 and on production, after a push to `main` and once a day. The daily
+run is there for the host, which can change without a push here.
+
 Add `--selftest` to see that it can still fail.
 
 ## Rebuild the published apps

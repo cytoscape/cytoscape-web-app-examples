@@ -127,6 +127,9 @@ differs from the plan in two points:
 Tried against the production host with its React recorded as 19.0.0: the old script passed all
 four apps, and the new one turns down the three that use React.
 
+`Verify published apps` used to run only after a push here, when it is the host that changes.
+It now runs once a day as well, on dev1 and on production.
+
 #### P-2. ~~Check `apiVersion` app-side~~ — **RETRACTED** 【host】
 
 *Revision 1 claimed the app could compare `window.__CYWEB_HOST__.apiVersion` itself and so
