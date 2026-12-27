@@ -59,7 +59,8 @@ npm run build                   # build the packages and the apps
 npm run deploy                  # build, then copy each app's dist/ into docs/
 ```
 
-GitHub Pages serves `docs/` from the `main` branch, as it is committed.
+`docs/` is the published site. [Rebuild the published apps](#rebuild-the-published-apps)
+says when to run `npm run deploy`, and where.
 
 ## Checks
 
@@ -88,6 +89,34 @@ sees a fault in how the apps are served. That has happened: GitHub Pages ran
 `_virtual_mf-*` file that each app imports first answered 404 while both checks
 passed. `preflight:apps` loads each published app with a real `import()` inside a
 real host page. Add `--selftest` to see that it can still fail.
+
+## Rebuild the published apps
+
+`docs/` is the [Pages site](https://cytoscape.org/cytoscape-web-app-examples/), and
+it holds a build of each example app. A push to `main` publishes it twice: GitHub
+Pages serves `docs/` as it is committed, and about a minute later the
+[Deploy GitHub Pages](.github/workflows/deploy-pages.yml) workflow publishes it
+again, with the apps built from source. If the two builds differ, an app can fail
+to load in a browser that still has files of the other build, for up to ten
+minutes.
+
+So after a change to an app's source, to `packages/app-runtime` or to a build tool,
+commit new builds too. Commit your change first. Then, in your checkout:
+
+```bash
+git clone . /tmp/cytoscape-web-app-examples
+cd /tmp/cytoscape-web-app-examples
+npm ci
+npm run deploy
+git add docs
+git commit -m "Rebuild the published apps in docs/"
+cd -
+git pull --ff-only /tmp/cytoscape-web-app-examples
+```
+
+Do not build them in the checkout itself: the build writes its own path into each
+`remoteEntry.js`, and that file is public. Delete the folder in `/tmp` afterwards.
+The next `git clone` needs that path to be free.
 
 ## Change the cookbook or a guide
 

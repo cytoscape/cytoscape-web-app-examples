@@ -1,0 +1,1 @@
+export{t as hostInitPromise,n as initHost}from"./_virtual_mf___mfe_internal__networkWorkflows__H_A_I__hostAutoInit__H_A_I__-_MHv9WNS.js";
