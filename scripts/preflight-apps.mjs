@@ -29,6 +29,15 @@
 // id the loaded CyApp must report. That makes this a cross-check of the
 // manifest against the artifacts as served, not just a smoke test.
 //
+// ─── The versions that the host shares ───────────────────────────────────────
+// React, MUI and Emotion come from the host. An app brings no copy of them, and
+// the federation runtime gives it the host's version without checking that
+// against the range the app was built for. So a host that moves to another
+// major can break every published app, and loading them does not show it. Tried
+// with a host whose React called itself 19.0.0: the apps started, their panel
+// modules loaded, and nothing was logged. This script compares the versions
+// itself.
+//
 // Usage:
 //   npm run preflight:apps -- <hostUrl> <appsBaseUrl>
 //   npm run preflight:apps -- https://dev1.ndexbio.org/cytoscape \
@@ -55,6 +64,77 @@ const joinUrl = (base, path) => `${base.replace(/\/+$/, '')}/${path}`
  * than accommodate.
  */
 const SHARE_SCOPE = 'default'
+
+/**
+ * The versions that the host brings, by package: `{ react: ['18.3.1'], … }`.
+ *
+ * They come from the host's own federation instance. The share scope is the
+ * wrong place to look: each app that starts adds the versions it was built with
+ * to that scope, so it soon lists versions that the host does not have. The
+ * host starts apps by itself, too.
+ */
+const readHostShares = (page, hostName) =>
+  page.evaluate((hostName) => {
+    const host = globalThis.__FEDERATION__?.__INSTANCES__?.find(
+      (instance) => instance.name === hostName,
+    )
+    return Object.fromEntries(
+      Object.entries(host?.options?.shared ?? {}).map(([name, records]) => [
+        name,
+        [records].flat().map((record) => record.version),
+      ]),
+    )
+  }, hostName)
+
+const VERSION = /^(\d+)\.(\d+)\.(\d+)$/
+const CARET_RANGE = /^\^([1-9]\d*)\.(\d+)\.(\d+)$/
+
+const toNumbers = (text, pattern) => pattern.exec(text)?.slice(1).map(Number)
+
+/**
+ * What is wrong with the host's version for an app that needs `range`, or
+ * undefined when it fits.
+ *
+ * It reads caret ranges, alone or joined by `||`. The SDK writes no other kind
+ * (`CYWEB_SHARED` in packages/app-runtime/src/vite/shared.ts). Anything else is
+ * reported and not guessed at, because a wrong "it fits" would hide exactly
+ * what this comparison is for.
+ */
+const versionProblem = (version, range) => {
+  const have = toNumbers(version, VERSION)
+  const accepted = String(range)
+    .split('||')
+    .map((part) => toNumbers(part.trim(), CARET_RANGE))
+  if (have === undefined || accepted.includes(undefined)) {
+    return `cannot compare the host's ${version} with ${range}`
+  }
+  const fits = accepted.some(
+    ([major, minor, patch]) =>
+      have[0] === major &&
+      (have[1] > minor || (have[1] === minor && have[2] >= patch)),
+  )
+  return fits ? undefined : `the host has ${version}, the app needs ${range}`
+}
+
+/** Every package that the host cannot give an app as the app needs it. */
+const sharedProblems = ({ needs, hasPanel }, hostShares) => {
+  // A panel is a React component, so an app with a panel shares React. If its
+  // record says otherwise, this script no longer reads the right place, and an
+  // empty comparison would look like a pass.
+  if (hasPanel && !needs.some(({ name }) => name === 'react')) {
+    return ['it has a panel, but declares no shared React']
+  }
+  return needs.flatMap(({ name, range }) => {
+    const versions = hostShares[name] ?? []
+    if (versions.length === 0) {
+      return [`${name}: the host does not share it, the app needs ${range}`]
+    }
+    return versions
+      .map((version) => versionProblem(version, range))
+      .filter((problem) => problem !== undefined)
+      .map((problem) => `${name}: ${problem}`)
+  })
+}
 
 /**
  * Loads one app the way the host does — `import()` → `init()` → `get()` — from
@@ -143,6 +223,18 @@ const loadApp = (page, { url, exposes, federationName, hostName }) =>
         return { ok: false, stage: 'init', detail: String(cause?.message) }
       }
 
+      // The ranges this app was built for, from the instance that init() made.
+      const own = globalThis.__FEDERATION__.__INSTANCES__?.findLast(
+        (instance) => instance.name === federationName,
+      )
+      const needs = Object.entries(own?.options?.shared ?? {}).flatMap(
+        ([name, records]) =>
+          [records].flat().map((record) => ({
+            name,
+            range: record.shareConfig?.requiredVersion,
+          })),
+      )
+
       // Every module the manifest says this app exposes.
       const loaded = []
       for (const name of exposes) {
@@ -180,14 +272,16 @@ const loadApp = (page, { url, exposes, federationName, hostName }) =>
         apiVersion: cyApp?.apiVersion,
         resources: (cyApp?.resources ?? []).map((r) => `${r.slot}:${r.id}`),
         exposesLoaded: loaded.length,
-        sharedFromHost: Object.keys(scope).length,
+        hasPanel: (cyApp?.resources ?? []).some((r) => Boolean(r.component)),
+        needs,
       }
     },
     { url, exposes, federationName, hostName, shareScope: SHARE_SCOPE },
   )
 
 /**
- * @returns {Promise<boolean>} true when every published app loaded.
+ * @returns {Promise<Map<string, string> | undefined>} 'pass' for each app, or
+ *   the stage where it failed. Undefined when the host cannot run the check.
  */
 const runContract = async (page, hostUrl, appsBase, apps) => {
   await page.goto(hostUrl, {
@@ -206,36 +300,61 @@ const runContract = async (page, hostUrl, appsBase, apps) => {
     console.log(
       `  Run \`npm run preflight:host -- ${hostUrl}\` for the detail.`,
     )
-    return false
+    return undefined
   }
 
   const descriptor = await page.evaluate(() => globalThis.__CYWEB_HOST__)
   console.log(`\nPublished apps in ${appsBase}`)
   console.log(`  loaded by ${hostUrl}`)
-  console.log(`  host remoteEntry ${descriptor.remoteEntry}\n`)
+  console.log(`  host remoteEntry ${descriptor.remoteEntry}`)
 
-  let failed = 0
+  // The descriptor names the host's federation instance. Its share scope lives
+  // under the same name.
+  const hostShares = await readHostShares(page, descriptor.name)
+  if (Object.keys(hostShares).length === 0) {
+    console.log(
+      `\n✗ cannot read what the host shares: __FEDERATION__.__INSTANCES__ has ` +
+        `no "${descriptor.name}" with shared packages`,
+    )
+    return undefined
+  }
+  const shares = Object.entries(hostShares).map(([name, v]) => `${name} ${v}`)
+  console.log(`  host shares ${shares.join(', ')}\n`)
+
+  const results = new Map()
   for (const app of apps) {
     const url = joinUrl(joinUrl(appsBase, app.publishPath), 'remoteEntry.js')
     const result = await loadApp(page, {
       url,
       exposes: app.exposes,
       federationName: app.federationName,
-      // The descriptor names the host's federation instance, which is the key
-      // its share scope lives under.
       hostName: descriptor.name,
     })
+
+    // An app that did not get as far as init() has no `needs` to compare. When
+    // both checks fail, the version is the likelier cause of the two.
+    const mismatches =
+      result.needs === undefined ? [] : sharedProblems(result, hostShares)
+    if (mismatches.length > 0) {
+      result.ok = false
+      result.stage = 'shared'
+      result.problems = [...mismatches, ...result.problems]
+    }
+    results.set(app.publishPath, result.ok ? 'pass' : result.stage)
 
     if (result.ok) {
       const v = result.version === undefined ? '' : ` v${result.version}`
       console.log(
-        `  ✓ ${app.publishPath}${v}  api=${result.apiVersion}  ${result.exposesLoaded}/${app.exposes.length} exposes  ${result.sharedFromHost} shared`,
+        `  ✓ ${app.publishPath}${v}  api=${result.apiVersion}  ` +
+          `${result.exposesLoaded}/${app.exposes.length} exposes  ` +
+          (result.needs.length === 0
+            ? 'shares nothing'
+            : `${result.needs.length} shared versions fit`),
       )
       if (result.resources.length > 0) {
         console.log(`      ${result.resources.join(', ')}`)
       }
     } else {
-      failed += 1
       console.log(`  ✗ ${app.publishPath}  [${result.stage}]`)
       if (result.detail !== undefined) console.log(`      ${result.detail}`)
       for (const p of result.problems ?? []) console.log(`      ${p}`)
@@ -243,80 +362,135 @@ const runContract = async (page, hostUrl, appsBase, apps) => {
   }
 
   const total = apps.length
+  const failed = [...results.values()].filter((r) => r !== 'pass').length
   console.log(
     failed === 0
       ? `\n✓ contract passed — ${total} app(s) loaded`
-      : `\n✗ contract FAILED — ${failed} of ${total} app(s) could not load`,
+      : `\n✗ contract FAILED — ${failed} of ${total} app(s) do not fit this host`,
   )
-  return failed === 0
+  if ([...results.values()].includes('shared')) {
+    console.log(
+      '  [shared]: the host does not share what the app was built for. See\n' +
+        '  packages/app-runtime/src/vite/shared.ts for what has to change.',
+    )
+  }
+  return results
 }
 
 /**
- * Reproduces the 8/5 failure against a synthetic host and app, and asserts the
- * contract rejects it.
- *
- * Deliberately the SAME shape as the real bug rather than something easier to
- * fake: remoteEntry.js is valid JavaScript, served with the right MIME type,
- * answering 200 — and the chunk it imports is missing. Every cheaper check
- * passes that; only the in-browser import does not.
+ * The synthetic apps, and what the contract has to say about each. Three of
+ * them have to pass: a gate that turns everything down would get the others
+ * right by accident.
  */
+const SELFTEST_CASES = [
+  // The 8/5 failure. Deliberately the SAME shape as the real bug rather than
+  // something easier to fake: remoteEntry.js is valid JavaScript, served with
+  // the right MIME type, answering 200 — and the chunk it imports is missing.
+  // Every cheaper check passes that; only the in-browser import does not.
+  { name: 'missing-chunk', expected: 'import' },
+
+  { name: 'fits', expected: 'pass', needs: { react: '^18.3.1' } },
+  { name: 'either', expected: 'pass', needs: { react: '^17.0.2 || ^18.3.1' } },
+  { name: 'no-react', expected: 'pass', needs: {}, hasPanel: false },
+
+  // What every published app becomes on the day the host moves to a new major.
+  { name: 'other-major', expected: 'shared', needs: { react: '^17.0.2' } },
+  { name: 'host-too-old', expected: 'shared', needs: { react: '^18.4.0' } },
+  // This app adds its own MUI version to the share scope, as real ones do. That
+  // must not count as something the host has. It needs nothing else, so that no
+  // other package can be the reason why it is turned down.
+  {
+    name: 'not-in-host',
+    expected: 'shared',
+    needs: { '@mui/material': '^5.18.0' },
+    hasPanel: false,
+  },
+  { name: 'odd-range', expected: 'shared', needs: { react: '>=18' } },
+  { name: 'react-undeclared', expected: 'shared', needs: {} },
+]
+
+/** The host: a descriptor, a federation instance and a share scope. */
+const SELFTEST_PAGE = `<!doctype html><meta charset=utf-8><script>
+  window.__CYWEB_HOST__ = Object.freeze({
+    name: 'cyweb',
+    remoteEntry: '${SELFTEST_HOST}remoteEntry.js',
+    apiVersion: '1.0',
+  })
+  const react = { version: '18.3.1', get: () => () => ({}), loaded: true }
+  window.__FEDERATION__ = {
+    __INSTANCES__: [{ name: 'cyweb', options: { shared: { react: [react] } } }],
+    __SHARE__: { cyweb: { default: { react: { '18.3.1': react } } } },
+  }
+</script>`
+
+/** A remoteEntry.js that does what the federation runtime does in init(). */
+const selftestEntry = ({ name, needs, hasPanel = true }) => {
+  if (needs === undefined) {
+    return `import './assets/_virtual_mf-localSharedImportMap-gone.js'
+            export const init = () => {}
+            export const get = () => () => ({})`
+  }
+  const shared = Object.entries(needs).map(([pkg, requiredVersion]) => {
+    const version = /\d+\.\d+\.\d+/.exec(requiredVersion)?.[0] ?? '18.3.1'
+    return [pkg, [{ version, from: name, shareConfig: { requiredVersion } }]]
+  })
+  const resources = hasPanel
+    ? [{ slot: 'right-panel', id: 'Panel', component: {} }]
+    : []
+  const app = { id: name, apiVersion: '1.0', resources }
+  return `
+    const shared = ${JSON.stringify(Object.fromEntries(shared))}
+    export const init = (scope) => {
+      const options = { shared }
+      __FEDERATION__.__INSTANCES__.push({ name: '${name}', options })
+      for (const [pkg, [record]] of Object.entries(shared)) {
+        scope[pkg] = { ...scope[pkg], [record.version]: record }
+      }
+    }
+    export const get = () => () => ({ default: ${JSON.stringify(app)} })`
+}
+
+/** Runs the contract against the synthetic host and apps, with no network. */
 const selftest = async (page) => {
   await page.route('**/selftest.invalid/**', (route) => {
     const url = route.request().url()
     if (url === SELFTEST_HOST) {
-      return route.fulfill({
-        contentType: 'text/html',
-        // The share scope matters here: without it the app would be rejected
-        // at the `scope` stage and the selftest would pass without ever
-        // reaching the import — proving nothing about the failure it exists
-        // for. The contents only have to be non-empty and shaped like a scope.
-        body: `<!doctype html><meta charset=utf-8><script>
-          window.__CYWEB_HOST__ = Object.freeze({
-            name: 'cyweb',
-            remoteEntry: '${SELFTEST_HOST}remoteEntry.js',
-            apiVersion: '1.0',
-          })
-          window.__FEDERATION__ = {
-            __SHARE__: {
-              cyweb: {
-                default: {
-                  react: { '18.3.1': { get: () => () => ({}), loaded: true } },
-                },
-              },
-            },
-          }
-        </script>`,
-      })
+      return route.fulfill({ contentType: 'text/html', body: SELFTEST_PAGE })
     }
-    if (url.endsWith('/remoteEntry.js')) {
+    const app = SELFTEST_CASES.find(
+      ({ name }) => url === `${SELFTEST_APPS}/${name}/remoteEntry.js`,
+    )
+    if (app !== undefined) {
       return route.fulfill({
         contentType: 'application/javascript',
-        body: `import './assets/_virtual_mf-localSharedImportMap-gone.js'
-               export const init = () => {}
-               export const get = () => () => ({})`,
+        body: selftestEntry(app),
       })
     }
     // The Jekyll-shaped hole.
     return route.fulfill({ status: 404, body: 'Not Found' })
   })
 
-  const apps = [
-    {
-      publishPath: 'broken',
-      exposes: ['./AppConfig'],
-      federationName: 'broken',
-    },
-  ]
-  const passed = await runContract(page, SELFTEST_HOST, SELFTEST_APPS, apps)
+  const apps = SELFTEST_CASES.map(({ name }) => ({
+    publishPath: name,
+    exposes: ['./AppConfig'],
+    federationName: name,
+  }))
+  const results = await runContract(page, SELFTEST_HOST, SELFTEST_APPS, apps)
 
-  if (passed) {
-    console.log(
-      '\n✗ SELFTEST FAILED — the contract passed an app whose chunk 404s.\n' +
-        '  This gate cannot detect the failure it was written for.',
-    )
+  const wrong = SELFTEST_CASES.filter(
+    ({ name, expected }) => results?.get(name) !== expected,
+  )
+  if (wrong.length > 0) {
+    console.log('\n✗ SELFTEST FAILED — the contract misjudged these apps:')
+    for (const { name, expected } of wrong) {
+      console.log(`  ${name}: ${results?.get(name)} instead of ${expected}`)
+    }
     return false
   }
-  console.log('\n✓ selftest passed — the gate rejects an app that cannot load')
+  console.log(
+    `\n✓ selftest passed — ${apps.length} synthetic apps judged as expected, ` +
+      'and the failures above are the ones it has to find',
+  )
   return true
 }
 
@@ -336,9 +510,13 @@ const main = async () => {
   const browser = await chromium.launch()
   try {
     const page = await browser.newPage()
-    const passed = isSelftest
-      ? await selftest(page)
-      : await runContract(page, hostUrl, appsBase, publishedApps())
+    if (isSelftest) {
+      process.exitCode = (await selftest(page)) ? 0 : 1
+      return
+    }
+    const results = await runContract(page, hostUrl, appsBase, publishedApps())
+    const passed =
+      results !== undefined && [...results.values()].every((r) => r === 'pass')
     process.exitCode = passed ? 0 : 1
   } finally {
     await browser.close()
