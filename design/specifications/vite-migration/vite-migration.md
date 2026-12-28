@@ -27,6 +27,7 @@
 > - [`docs/design/module-federation/specifications/vite-migration-federation-test-hardening.md`](https://github.com/cytoscape/cytoscape-web/blob/development/docs/design/module-federation/specifications/vite-migration-federation-test-hardening.md)
 >   — the host's own Vite migration and its test net
 
+- Rev. 25 (12/6/2026): Match the `cyweb` remote by exact alias or name (§6.4).
 - Rev. 24 (8/5/2026): Keiichiro ONO and Claude (Opus 5) — Named
   `https://dev1.ndexbio.org/cytoscape` as the staging target throughout,
   replacing the Netlify branch previews (which no longer exist; Netlify is not
@@ -1089,7 +1090,7 @@ import { CYWEB_HOST_REQUIRED } from './cywebHostSentinel'
 // Structural subset of the MF runtime plugin contract. Declared locally rather
 // than imported from @module-federation/runtime: that package's types pull in
 // `webpack`, which this repo does not depend on after Phase 7 (§7.4).
-type RemoteEntryRecord = { name?: string; entry?: string }
+type RemoteEntryRecord = { name?: string; alias?: string; entry?: string }
 type BeforeInitArgs = {
   userOptions: { remotes?: RemoteEntryRecord[] }
   options: { remotes?: RemoteEntryRecord[] }
@@ -1157,7 +1158,9 @@ export default function cywebHostResolver(): MfRuntimePlugin {
       // only one of the two works in exactly one of the two cases.
       for (const list of [args.userOptions.remotes, args.options.remotes]) {
         for (const remote of list ?? []) {
-          if (remote.name !== HOST_REMOTE_NAME || !('entry' in remote)) continue
+          const isHostRemote =
+            remote.alias === HOST_REMOTE_NAME || remote.name === HOST_REMOTE_NAME
+          if (!isHostRemote || !('entry' in remote)) continue
 
           if (hostEntry !== undefined) {
             remote.entry = hostEntry
@@ -1182,6 +1185,13 @@ The sentinel is the mechanism that makes §11 step 10 testable and keeps the
 production artifact free of `localhost:5500` — the verifier (§11.0) asserts that
 string does not appear in a production `dist/`, and a unit test pins the error
 message.
+
+#### Record shape
+
+`@module-federation/vite` 1.16.8 passes `name: 'cyweb'`. Version 1.23.6 passes
+`alias: 'cyweb'` with a namespaced `name`. The resolver accepts an exact match
+on either field. The generated name is internal, and an unrelated remote can
+also have a name ending in `__cyweb`.
 
 #### The rewrite is bounded to *pre-load* — say so
 
@@ -2786,7 +2796,7 @@ Notes on the ordering:
 | Type checking silently dropped when `ts-loader` goes away                                                 | `typecheck` script per app + **new** PR CI (§7.4, §8) — note this repo has no PR CI at all today                |
 | A deployed third-party app still expects the old `var` contract                                           | Per the host's *remote-app-loading-modernization* doc, **no third-party apps are deployed yet** — this is the window to change it |
 | Production output becomes minified where it was not (§3)                                                  | Accept deliberately; note it in the migration PR. `build.minify: false` is available per-app if debugging needs it |
-| `@module-federation/vite` version skew between host and examples                                          | Pin `1.16.8`; pin `@module-federation/runtime` to `2.5.1` — §6.4 depends on that version's `formatOptions` behavior |
+| `@module-federation/vite` version skew between host and examples                                          | Pin `1.16.8` and `@module-federation/runtime` `2.5.1` for the `formatOptions` behavior in §6.4. The resolver also accepts the exact `cyweb` alias used by 1.23.6. |
 | **A Vite-built app is published before the production host publishes `__CYWEB_HOST__`** — it ships a sentinel, not a fallback, so it simply cannot load | **Weakened 8/1/2026.** The Phase 2 exit criterion (descriptor deployed to production) was waived — not available in the team's workflow — so the *only* remaining mitigation is Phase 3's Pages preflight, which must target the host `apps.json` names and must fail the deploy rather than warn (§8). "Hold the deploy" alone is unenforceable; the workflow publishes on push to `main`. **Verify the preflight goes red against a descriptor-less host before Phase 4 publishes anything** |
 | **§5.8:** MUI/Emotion silently duplicated because subpath imports miss the share key | Root-barrel imports with the **exact** `@mui/material` key (§5.8) — the trailing-slash key was measured and rejected: the host only provides subpaths it imports, and 9 of the apps' 20 are not among them. Lint bans `@mui/material/`; the §11.0 build gate asserts on payload, since React works either way and nothing else catches it |
 | Absolute build-machine paths (username, directory layout) published inside the browser `remoteEntry.js` | §8 Decision A: accept, or strip in a post-build step. **Excluding the SSR files does not fix this** — the strings live in the browser entry |
