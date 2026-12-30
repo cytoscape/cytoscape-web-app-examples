@@ -4,7 +4,7 @@ import type { RecipeCase } from '../harness'
 const recipeCase: RecipeCase = {
   id: 'network/subnetwork-from-selection',
   run: (ctx) => {
-    const { apis, check } = ctx
+    const { apis, check, styles } = ctx
     const source = ctx.createFixture([
       ['a', 'b'],
       ['b', 'c'],
@@ -26,6 +26,12 @@ const recipeCase: RecipeCase = {
           .success,
       'the source gets a default and a bypass',
     )
+    if (styles !== null) {
+      check(
+        styles.setDependencies(source, { nodeSizeLocked: true }).success,
+        'the source locks its node size',
+      )
+    }
     check(
       apis.selection.exclusiveSelect(
         source,
@@ -57,10 +63,32 @@ const recipeCase: RecipeCase = {
       copied.success && copied.data.value === '#123456',
       'the style is copied',
     )
+    // Where styles are shared, the host hands over the bypasses.
     const bypasses = apis.visualStyle.getBypasses(sub, 'nodeBorderWidth')
     check(
-      bypasses.success && Object.keys(bypasses.data.bypasses).length === 0,
-      'bypasses are not copied',
+      bypasses.success &&
+        Object.keys(bypasses.data.bypasses).join() ===
+          (styles === null ? '' : ids.a),
+      styles === null
+        ? 'bypasses are not copied'
+        : 'the subnetwork has the bypass of the node it took',
+    )
+    if (styles !== null) {
+      const dependencies = styles.getDependencies(sub)
+      check(
+        dependencies.success && dependencies.data.dependencies.nodeSizeLocked,
+        'the copy keeps the dependencies of the source',
+      )
+    }
+    check(
+      apis.visualStyle.setDefault(sub, 'nodeBackgroundColor', '#654321')
+        .success,
+      'the style of the subnetwork is changed',
+    )
+    const untouched = apis.visualStyle.getDefault(source, 'nodeBackgroundColor')
+    check(
+      untouched.success && untouched.data.value === '#123456',
+      'a change to the copy does not reach the source',
     )
     const current = apis.workspace.getCurrentNetworkId()
     check(
@@ -68,7 +96,7 @@ const recipeCase: RecipeCase = {
       'the subnetwork is current',
     )
 
-    // Selected edges only, and no style: c-d has an unselected end.
+    // Selected edges only, and no copy: c-d has an unselected end.
     const selected = subnetworkFromSelection(apis, source, {
       edges: 'selected',
       copyStyle: false,
@@ -80,14 +108,25 @@ const recipeCase: RecipeCase = {
       selected.data.edgeCount === 1,
       `only a-b is taken (got ${selected.data.edgeCount} edges)`,
     )
-    const plain = apis.visualStyle.getDefault(
-      selected.data.networkId,
-      'nodeBackgroundColor',
-    )
-    check(
-      plain.success && plain.data.value !== '#123456',
-      'without copyStyle the host default stays',
-    )
+    if (styles === null) {
+      const plain = apis.visualStyle.getDefault(
+        selected.data.networkId,
+        'nodeBackgroundColor',
+      )
+      check(
+        plain.success && plain.data.value !== '#123456',
+        'without copyStyle the host default stays',
+      )
+    } else {
+      const own = styles.getAssignedStyle(source)
+      const shared = styles.getAssignedStyle(selected.data.networkId)
+      check(
+        own.success &&
+          shared.success &&
+          own.data.styleId === shared.data.styleId,
+        'without copyStyle the two networks share one style',
+      )
+    }
 
     check(apis.selection.clearSelection(source).success, 'selection cleared')
     const none = subnetworkFromSelection(apis, source)

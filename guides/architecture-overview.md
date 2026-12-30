@@ -288,7 +288,7 @@ Subscribe in components with `useCyWebEvent` or in `mount()` with
 | `layout:started` | `{ networkId, algorithm }` | Layout begins |
 | `layout:completed` | `{ networkId, algorithm }` | Layout finishes successfully (a failure fires no event) |
 | `style:changed` | `{ networkId, property }` | Visual style changes |
-| `style:switched` | `{ networkId, styleId, previousStyleId }` | A network's active named style changes |
+| `style:assigned` | `{ networkId, styleId, previousStyleId }` | A network is given another style. On Cytoscape Web 1.1.1 and earlier this event is named `style:switched` |
 | `data:changed` | `{ networkId, tableType, rowIds, addedColumns, removedColumns }` | Node/edge data modified |
 
 ### Usage in Components (Recommended)

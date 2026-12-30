@@ -11,7 +11,7 @@
  * anonymous `window.CyWebApi`, and the app's own API object reaches those
  * cases through the app's `harness.apis`, never through `ctx`.
  */
-import type { CyWebApiType, IdType } from 'cyweb/ApiTypes'
+import type { ApiResult, CyWebApiType, IdType } from 'cyweb/ApiTypes'
 
 /**
  * What a user does, done by the runner with real mouse and keyboard events
@@ -40,13 +40,41 @@ export interface CaseUi {
   setAppEnabled: (appId: string, enabled: boolean) => Promise<void>
 }
 
+/**
+ * The methods a host has once its networks share styles (host #1060, after
+ * 1.1.1). The api-types here are the floor's and do not declare them, so the
+ * part the runner and the cases use is written out. A recipe never calls them.
+ */
+export interface SharedStyles {
+  listStyles: () => ApiResult<{ styles: Array<{ id: IdType }> }>
+  getAssignedStyle: (networkId: IdType) => ApiResult<{ styleId: IdType }>
+  assignStyle: (networkId: IdType, styleId: IdType) => ApiResult
+  duplicateStyle: (styleId: IdType) => ApiResult<{ styleId: IdType }>
+  deleteStyle: (styleId: IdType) => ApiResult<unknown>
+  getDependencies: (
+    networkId: IdType,
+  ) => ApiResult<{ dependencies: { nodeSizeLocked: boolean } }>
+  setDependencies: (
+    networkId: IdType,
+    dependencies: { nodeSizeLocked?: boolean },
+  ) => ApiResult
+}
+
 export interface CaseContext {
   apis: CyWebApiType
+  /**
+   * The host's shared styles, or null on a release where every network has
+   * styles of its own (1.1.0, 1.1.1). Branch on this, not on `host.version`:
+   * the host's `development` reports the version of the last release.
+   */
+  styles: SharedStyles | null
   /** The host under test. Branch on it only for a difference a header states. */
   host: { version: string }
   /**
    * Create an isolated network from an edge list of node names. It becomes
    * the current network, and it is deleted when the case ends, pass or fail.
+   * Where networks share styles, it gets a style of its own, so that a case
+   * changes no style another network uses.
    */
   createFixture: (edgeList: Array<[string, string]>) => IdType
   /**
@@ -100,7 +128,10 @@ export interface CaseOutcome {
   pass: boolean
   /** Empty on a pass. */
   message: string
-  /** Cleanup steps that threw. A case with any of these does not pass. */
+  /**
+   * Cleanup steps that threw, and changes to a style the case did not create.
+   * A case with any of these does not pass.
+   */
   cleanupErrors: string[]
 }
 
@@ -174,6 +205,39 @@ class CaseFailure extends Error {}
 const describe = (cause: unknown): string =>
   cause instanceof Error ? cause.message : String(cause)
 
+const sharedStyles = (apis: CyWebApiType): SharedStyles | null => {
+  const styles = apis.visualStyle as unknown as Partial<SharedStyles>
+  return typeof styles.duplicateStyle === 'function'
+    ? (styles as SharedStyles)
+    : null
+}
+
+const styleIds = (styles: SharedStyles): IdType[] => {
+  const listed = styles.listStyles()
+  if (!listed.success) throw new Error(`styles: ${listed.error.message}`)
+  return listed.data.styles.map((style) => style.id)
+}
+
+/**
+ * A network made from an edge list uses the host's Minimal style, like every
+ * other such network. Give it a copy, so that what a case does to the style
+ * reaches neither the next case nor the user's Minimal.
+ */
+const giveOwnStyle = (styles: SharedStyles, networkId: IdType): void => {
+  const used = styles.getAssignedStyle(networkId)
+  if (!used.success) {
+    throw new CaseFailure(`fixture style: ${used.error.message}`)
+  }
+  const copy = styles.duplicateStyle(used.data.styleId)
+  if (!copy.success) {
+    throw new CaseFailure(`fixture style: ${copy.error.message}`)
+  }
+  const assigned = styles.assignStyle(networkId, copy.data.styleId)
+  if (!assigned.success) {
+    throw new CaseFailure(`fixture style: ${assigned.error.message}`)
+  }
+}
+
 const runCase = async (
   recipeCase: RecipeCase,
   host: { version: string },
@@ -181,6 +245,17 @@ const runCase = async (
   const apis = window.CyWebApi
   const cleanups: Array<() => void> = []
   let fixtureCount = 0
+
+  // The styles that were there before the case: it may change none of them,
+  // and it leaves no other behind.
+  const styles = sharedStyles(apis)
+  const earlierStyles = new Set(styles === null ? [] : styleIds(styles))
+  const changedStyles = new Set<IdType>()
+  const onStyleUpdated = (event: Event): void => {
+    const { styleId } = (event as CustomEvent<{ styleId: IdType }>).detail
+    if (earlierStyles.has(styleId)) changedStyles.add(styleId)
+  }
+  window.addEventListener('style:updated', onStyleUpdated)
 
   const deleteLater = (networkId: IdType): void => {
     cleanups.push(() => {
@@ -202,6 +277,7 @@ const runCase = async (
   const ctx: CaseContext = {
     apis,
     host,
+    styles,
     check,
     onCleanup: (undo) => {
       cleanups.push(undo)
@@ -217,6 +293,7 @@ const runCase = async (
       }
       const { networkId } = created.data
       deleteLater(networkId)
+      if (styles !== null) giveOwnStyle(styles, networkId)
       return networkId
     },
     adopt: (networkId) => deleteLater(networkId),
@@ -267,6 +344,25 @@ const runCase = async (
     } catch (cause) {
       cleanupErrors.push(describe(cause))
     }
+  }
+  window.removeEventListener('style:updated', onStyleUpdated)
+  if (styles !== null) {
+    // Deleting a network keeps its style: the fixtures' copies, and the
+    // styles a recipe made.
+    try {
+      for (const styleId of styleIds(styles)) {
+        if (earlierStyles.has(styleId)) continue
+        const deleted = styles.deleteStyle(styleId)
+        if (!deleted.success) cleanupErrors.push(deleted.error.message)
+      }
+    } catch (cause) {
+      cleanupErrors.push(describe(cause))
+    }
+  }
+  if (changedStyles.size > 0) {
+    cleanupErrors.push(
+      `changed a style it did not create: ${[...changedStyles].join(', ')}`,
+    )
   }
 
   return {
