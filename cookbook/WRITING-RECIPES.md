@@ -234,6 +234,12 @@ export default recipeCase
 
 - **Build a fixture** with `ctx.createFixture`. It is deleted when the case
   ends, pass or fail. Register anything else to undo with `ctx.onCleanup`.
+- **Change the style of a fixture only.** After 1.1.1, networks share styles,
+  and every network made from an edge list uses the host's Minimal. A fixture
+  gets a copy of its own there, and the runner fails a case that changes a
+  style it did not create. `ctx.styles` holds the host's shared styles, or
+  null on a release without them: branch on it where the header states a
+  difference that comes from sharing.
 - **Read the result back** through the read-side APIs. Do not trust the
   recipe's return value alone.
 - **Assert the header's claims** that can be asserted: each refusal and its
@@ -310,3 +316,17 @@ Seen on 1.1.0 and 1.1.1 while writing the Phase 2 and Phase 3 recipes:
   the renderer has drawn it; a few milliseconds later it succeeds.
 - **A value read from `appData` is deeply frozen**, and is the JSON round trip
   of what was stored: a `Date` comes back as text.
+
+Seen on the host's `development` after 1.1.1, where the networks of a
+workspace share styles, as in Cytoscape Desktop (host #1060):
+
+- **A change to a style reaches every network that uses it.** `setDefault` and
+  the mappings change the style, not the network. Bypasses stay per network.
+- **`createNetworkFromEdgeList` gives every network the same Minimal style**,
+  and `createNetworkFromNodeList` gives the new network its source's.
+- **`getVisualStyle` does not return a style's dependencies**, such as the lock
+  of node width and height. To copy a style between two unrelated networks,
+  read them with `getDependencies(source)` and pass them on:
+  `applyVisualStyle(target, style, { dependencies })`. Without them, the copy
+  keeps those of the style the target used. 1.1.0 and 1.1.1 have no
+  `getDependencies`, and the types here do not declare it.

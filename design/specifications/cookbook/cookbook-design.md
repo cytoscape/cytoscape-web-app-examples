@@ -704,8 +704,9 @@ them.
   1.1.0 behavior as a pitfall, by version. Calls that take a `networkId` are not affected.
 - **`network/subnetwork-from-selection` uses `createNetworkFromNodeList`** *(decided in
   Phase 2)*, then copies the source's active style with `getVisualStyle` and
-  `applyVisualStyle`: the host gives the subnetwork a default style. The text below records
-  the choice as it stood before.
+  `applyVisualStyle`: the host gives the subnetwork a default style. After 1.1.1 it gives
+  the source's own style instead, shared by both networks (host #1060), and the copy keeps
+  them apart. The text below records the choice as it stood before.
 - **`network/subnetwork-from-selection` had two possible bodies, and Phase 2 chose.**
   `network.createNetworkFromNodeList` (in the types since beta.3, and in 1.1.0) makes the
   subnetwork in one call and copies ids, columns, attribute rows and positions; the

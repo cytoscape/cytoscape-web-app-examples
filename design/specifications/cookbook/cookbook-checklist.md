@@ -1050,8 +1050,8 @@ Copy the record here each time it is refreshed.
 | api-types version and source | `1.0.0-beta.5`, registry |
 | Host entry for the floor (1.1.0, `6619411b`) | `1.1.0` / `6619411b`, 27 cases |
 | Host entry for the latest release (1.1.1, `c3118c51`) | `1.1.1` / `c3118c51`, 27 cases |
-| Cookbook digest | `sha256:128ef627e4acc2d86873c97a9100e7b1a067373abb7ad4fe99459b4d6a35be85` |
-| Run date | 2026-12-26 (the selection color, added to two recipes; 25 recipes and 2 behavior cases) |
+| Cookbook digest | `sha256:b503fef14111f89c55966b939189fff5769bdc98fee7c64b6630156c36b7eade` |
+| Run date | 2026-12-29 (shared visual styles, host #1060; 25 recipes and 2 behavior cases) |
 
 ---
 

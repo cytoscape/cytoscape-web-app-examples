@@ -25,20 +25,32 @@
  *   keep their ids, columns, values and positions.
  * - `edges: 'induced'` (the default) takes every edge between two selected
  *   nodes. `edges: 'selected'` takes only the selected edges among them.
- * - With `copyStyle` (the default), the new network gets a copy of the source
- *   network's active style: one undo entry on the new network. Without it, it
- *   has the host's default style and a label mapping from `name`.
+ * - With `copyStyle` (the default), the new network gets a style of its own, a
+ *   copy of the source network's active style: one undo entry on the new
+ *   network. A later change to the style of one does not reach the other.
+ * - With `copyStyle: false`, the new network keeps the style the host gives
+ *   it. On 1.1.0 and 1.1.1 that is the host's default style, with a label
+ *   mapping from `name`. After 1.1.1 it is the source's own style, which the
+ *   two networks then share: a change to it restyles both.
  * - If copying the style fails, the recipe deletes the network it created.
  * - The source network is not changed.
  *
  * ## Pitfalls
  *
- * - **Style is not copied by the host.** `createNetworkFromNodeList` gives
- *   the new network a default style on both 1.1.0 and 1.1.1. The recipe
- *   copies it with `getVisualStyle` and `applyVisualStyle`.
- * - **Bypasses are not copied.** `applyVisualStyle` drops them, although the
- *   ids would match. A node highlighted in the source is not highlighted in
- *   the subnetwork.
+ * - **The host never copies the style.** `createNetworkFromNodeList` gives
+ *   the new network a default style on 1.1.0 and 1.1.1, and the source's own
+ *   style after 1.1.1. The recipe makes the copy with `getVisualStyle` and
+ *   `applyVisualStyle`, which is right on all of them.
+ * - **A style's dependencies are not in `getVisualStyle`.** After 1.1.1 a
+ *   style also holds options such as "lock node width and height".
+ *   `applyVisualStyle` keeps the ones its network uses, which here are the
+ *   source's already. Between two unrelated networks, pass them too:
+ *   `getDependencies(source)`, into the `dependencies` option of
+ *   `applyVisualStyle`.
+ * - **Bypasses depend on the release.** On 1.1.0 and 1.1.1 a node highlighted
+ *   in the source is not highlighted in the subnetwork. After 1.1.1 the host
+ *   gives the subnetwork the bypasses of the elements it takes, with or
+ *   without `copyStyle`.
  * - **One call, not a loop.** `createNetworkFromNodeList` copies everything
  *   in one step, and fails without creating anything if an id is unknown.
  *   The other way, `export.exportToCx2` and `createNetworkFromCx2`, takes
@@ -74,7 +86,11 @@ export interface SubnetworkOptions {
   name?: string
   /** Which edges to take. Defaults to every edge between selected nodes. */
   edges?: 'induced' | 'selected'
-  /** Copy the source network's active style. Defaults to true. */
+  /**
+   * Give the new network its own copy of the source's active style. Defaults
+   * to true. With false it keeps the style the host gives it, which depends
+   * on the release: see "Side effects".
+   */
   copyStyle?: boolean
 }
 
