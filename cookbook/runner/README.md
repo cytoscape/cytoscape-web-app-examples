@@ -162,10 +162,12 @@ Each case builds its own network and deletes it at the end, pass or fail. The
 runner compares the workspace's networks before and after, and fails on any
 left behind.
 
-On a host whose networks share styles (after 1.1.1), each of those networks
-gets a copy of its style, and the styles a case leaves are deleted with it. A
-case that changes a style it did not create, such as the host's Minimal, does
-not pass: the next case would start from the changed style.
+On a host whose networks share styles (after 1.1.1), a network made with
+`ctx.createFixture` gets a copy of its style. One a recipe made, registered
+with `ctx.adopt`, does not: it keeps the style it was created with, which can
+be the host's Minimal. A case that changes a style that was there before it
+does not pass, because the next case would start from the changed style. The
+styles a case leaves are deleted when it ends.
 
 ## The verification app
 

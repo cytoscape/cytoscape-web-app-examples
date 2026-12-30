@@ -68,7 +68,8 @@ const recipeCase: RecipeCase = {
     check(
       bypasses.success &&
         Object.keys(bypasses.data.bypasses).join() ===
-          (styles === null ? '' : ids.a),
+          (styles === null ? '' : ids.a) &&
+        (styles === null || bypasses.data.bypasses[ids.a] === 9),
       styles === null
         ? 'bypasses are not copied'
         : 'the subnetwork has the bypass of the node it took',
