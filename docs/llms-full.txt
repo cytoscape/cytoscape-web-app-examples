@@ -5,7 +5,7 @@
 > not to do. Each compiles against the published API types and passed a
 > case in a running Cytoscape Web.
 
-- Examples commit: `8bfc1aa5fa7a51444d75374f668f45113ac2fe48`. Every link below is pinned to it.
+- Examples commit: `66c0f794ad38812cb3c02a020fe23f1ae820bff5`. Every link below is pinned to it.
 - Verified on: Cytoscape Web 1.1.0 (`6619411b`) and Cytoscape Web 1.1.1 (`c3118c51`). Supported: 1.1.0 and later.
 - API types: `@cytoscape-web/api-types@1.0.0-beta.5`.
 
@@ -66,9 +66,9 @@ and what only they can check. None of the checks above opens the app in
 Cytoscape Web.
 
 https://web.cytoscape.org does not install apps from localhost. The full
-walkthrough is [getting-started.md](https://raw.githubusercontent.com/cytoscape/cytoscape-web-app-examples/8bfc1aa5fa7a51444d75374f668f45113ac2fe48/guides/getting-started.md),
+walkthrough is [getting-started.md](https://raw.githubusercontent.com/cytoscape/cytoscape-web-app-examples/66c0f794ad38812cb3c02a020fe23f1ae820bff5/guides/getting-started.md),
 and the same path written for the user is
-[build-with-an-agent.md](https://raw.githubusercontent.com/cytoscape/cytoscape-web-app-examples/8bfc1aa5fa7a51444d75374f668f45113ac2fe48/guides/build-with-an-agent.md).
+[build-with-an-agent.md](https://raw.githubusercontent.com/cytoscape/cytoscape-web-app-examples/66c0f794ad38812cb3c02a020fe23f1ae820bff5/guides/build-with-an-agent.md).
 
 ---
 
@@ -79,7 +79,7 @@ A recipe is one TypeScript file that performs one task in Cytoscape Web, such as
 says when to use it, what it changes, and what goes wrong.
 
 This page is for developers and for coding agents. The index is
-[README.md](https://raw.githubusercontent.com/cytoscape/cytoscape-web-app-examples/8bfc1aa5fa7a51444d75374f668f45113ac2fe48/cookbook/README.md).
+[README.md](https://raw.githubusercontent.com/cytoscape/cytoscape-web-app-examples/66c0f794ad38812cb3c02a020fe23f1ae820bff5/cookbook/README.md).
 
 ## 1. Find the recipe
 
@@ -108,15 +108,15 @@ Copy the file as it is, for example to `src/recipes/`, and import its function.
 ## 3. Give it `apis`
 
 Every recipe takes `apis` as its first argument. Where `apis` comes from
-depends on where you call the recipe. [`wiring/`](https://github.com/cytoscape/cytoscape-web-app-examples/tree/8bfc1aa5fa7a51444d75374f668f45113ac2fe48/cookbook/wiring) has one compiled
+depends on where you call the recipe. [`wiring/`](https://github.com/cytoscape/cytoscape-web-app-examples/tree/66c0f794ad38812cb3c02a020fe23f1ae820bff5/cookbook/wiring) has one compiled
 example per call site.
 
 | You are in | `apis` is | Example |
 |---|---|---|
-| `mount(context)` | `context.apis` | [`wiring/from-mount.ts`](https://raw.githubusercontent.com/cytoscape/cytoscape-web-app-examples/8bfc1aa5fa7a51444d75374f668f45113ac2fe48/cookbook/wiring/from-mount.ts) |
-| the `onClick` of an `'apps-menu'` entry | the `apis` parameter | [`wiring/from-apps-menu.ts`](https://raw.githubusercontent.com/cytoscape/cytoscape-web-app-examples/8bfc1aa5fa7a51444d75374f668f45113ac2fe48/cookbook/wiring/from-apps-menu.ts) |
-| a React component | `useAppContext()?.apis`, or the `use*Api` hooks | [`wiring/from-panel.tsx`](https://raw.githubusercontent.com/cytoscape/cytoscape-web-app-examples/8bfc1aa5fa7a51444d75374f668f45113ac2fe48/cookbook/wiring/from-panel.tsx) |
-| a script that is not an app | `await window.CyWebApi.whenReady()` | [`wiring/from-window.ts`](https://raw.githubusercontent.com/cytoscape/cytoscape-web-app-examples/8bfc1aa5fa7a51444d75374f668f45113ac2fe48/cookbook/wiring/from-window.ts) |
+| `mount(context)` | `context.apis` | [`wiring/from-mount.ts`](https://raw.githubusercontent.com/cytoscape/cytoscape-web-app-examples/66c0f794ad38812cb3c02a020fe23f1ae820bff5/cookbook/wiring/from-mount.ts) |
+| the `onClick` of an `'apps-menu'` entry | the `apis` parameter | [`wiring/from-apps-menu.ts`](https://raw.githubusercontent.com/cytoscape/cytoscape-web-app-examples/66c0f794ad38812cb3c02a020fe23f1ae820bff5/cookbook/wiring/from-apps-menu.ts) |
+| a React component | `useAppContext()?.apis`, or the `use*Api` hooks | [`wiring/from-panel.tsx`](https://raw.githubusercontent.com/cytoscape/cytoscape-web-app-examples/66c0f794ad38812cb3c02a020fe23f1ae820bff5/cookbook/wiring/from-panel.tsx) |
+| a script that is not an app | `await window.CyWebApi.whenReady()` | [`wiring/from-window.ts`](https://raw.githubusercontent.com/cytoscape/cytoscape-web-app-examples/66c0f794ad38812cb3c02a020fe23f1ae820bff5/cookbook/wiring/from-window.ts) |
 
 **Look at the type of the recipe's `apis` parameter.** It decides which of
 these you may use.
@@ -158,14 +158,14 @@ Four different things are easy to take for one.
 3. **A network's data is loaded.** This is per network. After a page reload,
    `network:switched` arrives before the network's tables do, and a read made
    then fails with `APP1`. Use
-   [`events/follow-current-network`](https://raw.githubusercontent.com/cytoscape/cytoscape-web-app-examples/8bfc1aa5fa7a51444d75374f668f45113ac2fe48/cookbook/recipes/events/follow-current-network.ts).
+   [`events/follow-current-network`](https://raw.githubusercontent.com/cytoscape/cytoscape-web-app-examples/66c0f794ad38812cb3c02a020fe23f1ae820bff5/cookbook/recipes/events/follow-current-network.ts).
 4. **Your app is active.** The host calls `mount()`, waits for it to return,
    and only then shows the app's panels and dialogs. So `mount()` must never
    wait for the app's own UI.
 
 ## 6. What "verified" means
 
-[`verified.json`](https://raw.githubusercontent.com/cytoscape/cytoscape-web-app-examples/8bfc1aa5fa7a51444d75374f668f45113ac2fe48/cookbook/verified.json) records what the recipes were checked with:
+[`verified.json`](https://raw.githubusercontent.com/cytoscape/cytoscape-web-app-examples/66c0f794ad38812cb3c02a020fe23f1ae820bff5/cookbook/verified.json) records what the recipes were checked with:
 
 - the `@cytoscape-web/api-types` version every file compiles against, with
   library checking on;
@@ -188,7 +188,7 @@ Add a menu item that colors the nodes by their `score` column, from blue to red.
 ```
 
 It makes the app, finds and copies the recipe, and gives you the install link.
-[Build an App with a Coding Agent](https://raw.githubusercontent.com/cytoscape/cytoscape-web-app-examples/8bfc1aa5fa7a51444d75374f668f45113ac2fe48/guides/build-with-an-agent.md) says more.
+[Build an App with a Coding Agent](https://raw.githubusercontent.com/cytoscape/cytoscape-web-app-examples/66c0f794ad38812cb3c02a020fe23f1ae820bff5/guides/build-with-an-agent.md) says more.
 
 By hand:
 
@@ -222,7 +222,7 @@ network, and choose your entry in the **Apps** menu.
 
 ## cookbook/wiring/from-apps-menu.ts
 
-Source: https://raw.githubusercontent.com/cytoscape/cytoscape-web-app-examples/8bfc1aa5fa7a51444d75374f668f45113ac2fe48/cookbook/wiring/from-apps-menu.ts
+Source: https://raw.githubusercontent.com/cytoscape/cytoscape-web-app-examples/66c0f794ad38812cb3c02a020fe23f1ae820bff5/cookbook/wiring/from-apps-menu.ts
 
 ````typescript
 /**
@@ -331,7 +331,7 @@ export const menuEntries: ResourceDeclaration[] = [
 
 ## cookbook/wiring/from-mount.ts
 
-Source: https://raw.githubusercontent.com/cytoscape/cytoscape-web-app-examples/8bfc1aa5fa7a51444d75374f668f45113ac2fe48/cookbook/wiring/from-mount.ts
+Source: https://raw.githubusercontent.com/cytoscape/cytoscape-web-app-examples/66c0f794ad38812cb3c02a020fe23f1ae820bff5/cookbook/wiring/from-mount.ts
 
 ````typescript
 /**
@@ -395,7 +395,7 @@ export const lifecycle: Pick<CyAppWithLifecycle, 'mount' | 'unmount'> = {
 
 ## cookbook/wiring/from-panel.tsx
 
-Source: https://raw.githubusercontent.com/cytoscape/cytoscape-web-app-examples/8bfc1aa5fa7a51444d75374f668f45113ac2fe48/cookbook/wiring/from-panel.tsx
+Source: https://raw.githubusercontent.com/cytoscape/cytoscape-web-app-examples/66c0f794ad38812cb3c02a020fe23f1ae820bff5/cookbook/wiring/from-panel.tsx
 
 ````typescript
 /**
@@ -520,7 +520,7 @@ export default ExamplePanel
 
 ## cookbook/wiring/from-window.ts
 
-Source: https://raw.githubusercontent.com/cytoscape/cytoscape-web-app-examples/8bfc1aa5fa7a51444d75374f668f45113ac2fe48/cookbook/wiring/from-window.ts
+Source: https://raw.githubusercontent.com/cytoscape/cytoscape-web-app-examples/66c0f794ad38812cb3c02a020fe23f1ae820bff5/cookbook/wiring/from-window.ts
 
 ````typescript
 /**
@@ -564,7 +564,7 @@ export async function addChainFromPage(): Promise<ApiResult<AddedElements>> {
 
 ## Add a computed column: node degree
 
-Source: https://raw.githubusercontent.com/cytoscape/cytoscape-web-app-examples/8bfc1aa5fa7a51444d75374f668f45113ac2fe48/cookbook/recipes/data/add-computed-column.ts
+Source: https://raw.githubusercontent.com/cytoscape/cytoscape-web-app-examples/66c0f794ad38812cb3c02a020fe23f1ae820bff5/cookbook/recipes/data/add-computed-column.ts
 
 ````typescript
 /**
@@ -715,7 +715,7 @@ export function addDegreeColumn(
 
 ## Join a table of values to the network by a key column
 
-Source: https://raw.githubusercontent.com/cytoscape/cytoscape-web-app-examples/8bfc1aa5fa7a51444d75374f668f45113ac2fe48/cookbook/recipes/data/join-table-by-key.ts
+Source: https://raw.githubusercontent.com/cytoscape/cytoscape-web-app-examples/66c0f794ad38812cb3c02a020fe23f1ae820bff5/cookbook/recipes/data/join-table-by-key.ts
 
 ````typescript
 /**
@@ -966,7 +966,7 @@ export function joinTableByKey(
 
 ## Read a column's numbers safely
 
-Source: https://raw.githubusercontent.com/cytoscape/cytoscape-web-app-examples/8bfc1aa5fa7a51444d75374f668f45113ac2fe48/cookbook/recipes/data/read-column-values-safely.ts
+Source: https://raw.githubusercontent.com/cytoscape/cytoscape-web-app-examples/66c0f794ad38812cb3c02a020fe23f1ae820bff5/cookbook/recipes/data/read-column-values-safely.ts
 
 ````typescript
 /**
@@ -1117,7 +1117,7 @@ export function readNumericColumn(
 
 ## Connect the selected nodes to each other
 
-Source: https://raw.githubusercontent.com/cytoscape/cytoscape-web-app-examples/8bfc1aa5fa7a51444d75374f668f45113ac2fe48/cookbook/recipes/elements/add-edges-between-selected.ts
+Source: https://raw.githubusercontent.com/cytoscape/cytoscape-web-app-examples/66c0f794ad38812cb3c02a020fe23f1ae820bff5/cookbook/recipes/elements/add-edges-between-selected.ts
 
 ````typescript
 /**
@@ -1251,7 +1251,7 @@ export function addEdgesBetweenSelected(
 
 ## Add nodes to a network, and connect them
 
-Source: https://raw.githubusercontent.com/cytoscape/cytoscape-web-app-examples/8bfc1aa5fa7a51444d75374f668f45113ac2fe48/cookbook/recipes/elements/add-nodes-to-network.ts
+Source: https://raw.githubusercontent.com/cytoscape/cytoscape-web-app-examples/66c0f794ad38812cb3c02a020fe23f1ae820bff5/cookbook/recipes/elements/add-nodes-to-network.ts
 
 ````typescript
 /**
@@ -1411,7 +1411,7 @@ export function addNodesToNetwork(
 
 ## Delete the selected nodes and edges
 
-Source: https://raw.githubusercontent.com/cytoscape/cytoscape-web-app-examples/8bfc1aa5fa7a51444d75374f668f45113ac2fe48/cookbook/recipes/elements/delete-selected.ts
+Source: https://raw.githubusercontent.com/cytoscape/cytoscape-web-app-examples/66c0f794ad38812cb3c02a020fe23f1ae820bff5/cookbook/recipes/elements/delete-selected.ts
 
 ````typescript
 /**
@@ -1528,7 +1528,7 @@ export function deleteSelected(
 
 ## Follow the current network, and read it only when it is ready
 
-Source: https://raw.githubusercontent.com/cytoscape/cytoscape-web-app-examples/8bfc1aa5fa7a51444d75374f668f45113ac2fe48/cookbook/recipes/events/follow-current-network.ts
+Source: https://raw.githubusercontent.com/cytoscape/cytoscape-web-app-examples/66c0f794ad38812cb3c02a020fe23f1ae820bff5/cookbook/recipes/events/follow-current-network.ts
 
 ````typescript
 /**
@@ -1658,7 +1658,7 @@ export function followCurrentNetwork(
 
 ## Add a layout of your own to the Layout menu
 
-Source: https://raw.githubusercontent.com/cytoscape/cytoscape-web-app-examples/8bfc1aa5fa7a51444d75374f668f45113ac2fe48/cookbook/recipes/layout/register-app-layout.ts
+Source: https://raw.githubusercontent.com/cytoscape/cytoscape-web-app-examples/66c0f794ad38812cb3c02a020fe23f1ae820bff5/cookbook/recipes/layout/register-app-layout.ts
 
 ````typescript
 /**
@@ -1827,7 +1827,7 @@ export function registerGridLayout(
 
 ## Run a layout and wait for it to finish
 
-Source: https://raw.githubusercontent.com/cytoscape/cytoscape-web-app-examples/8bfc1aa5fa7a51444d75374f668f45113ac2fe48/cookbook/recipes/layout/run-layout-and-wait.ts
+Source: https://raw.githubusercontent.com/cytoscape/cytoscape-web-app-examples/66c0f794ad38812cb3c02a020fe23f1ae820bff5/cookbook/recipes/layout/run-layout-and-wait.ts
 
 ````typescript
 /**
@@ -1946,7 +1946,7 @@ export async function runLayoutAndWait(
 
 ## Create a network from a table of edges
 
-Source: https://raw.githubusercontent.com/cytoscape/cytoscape-web-app-examples/8bfc1aa5fa7a51444d75374f668f45113ac2fe48/cookbook/recipes/network/create-network-from-table.ts
+Source: https://raw.githubusercontent.com/cytoscape/cytoscape-web-app-examples/66c0f794ad38812cb3c02a020fe23f1ae820bff5/cookbook/recipes/network/create-network-from-table.ts
 
 ````typescript
 /**
@@ -2172,7 +2172,7 @@ export function createNetworkFromTable(
 
 ## Create a new network from the selected nodes
 
-Source: https://raw.githubusercontent.com/cytoscape/cytoscape-web-app-examples/8bfc1aa5fa7a51444d75374f668f45113ac2fe48/cookbook/recipes/network/subnetwork-from-selection.ts
+Source: https://raw.githubusercontent.com/cytoscape/cytoscape-web-app-examples/66c0f794ad38812cb3c02a020fe23f1ae820bff5/cookbook/recipes/network/subnetwork-from-selection.ts
 
 ````typescript
 /**
@@ -2202,20 +2202,32 @@ Source: https://raw.githubusercontent.com/cytoscape/cytoscape-web-app-examples/8
  *   keep their ids, columns, values and positions.
  * - `edges: 'induced'` (the default) takes every edge between two selected
  *   nodes. `edges: 'selected'` takes only the selected edges among them.
- * - With `copyStyle` (the default), the new network gets a copy of the source
- *   network's active style: one undo entry on the new network. Without it, it
- *   has the host's default style and a label mapping from `name`.
+ * - With `copyStyle` (the default), the new network gets a style of its own, a
+ *   copy of the source network's active style: one undo entry on the new
+ *   network. A later change to the style of one does not reach the other.
+ * - With `copyStyle: false`, the new network keeps the style the host gives
+ *   it. On 1.1.0 and 1.1.1 that is the host's default style, with a label
+ *   mapping from `name`. After 1.1.1 it is the source's own style, which the
+ *   two networks then share: a change to it restyles both.
  * - If copying the style fails, the recipe deletes the network it created.
  * - The source network is not changed.
  *
  * ## Pitfalls
  *
- * - **Style is not copied by the host.** `createNetworkFromNodeList` gives
- *   the new network a default style on both 1.1.0 and 1.1.1. The recipe
- *   copies it with `getVisualStyle` and `applyVisualStyle`.
- * - **Bypasses are not copied.** `applyVisualStyle` drops them, although the
- *   ids would match. A node highlighted in the source is not highlighted in
- *   the subnetwork.
+ * - **The host never copies the style.** `createNetworkFromNodeList` gives
+ *   the new network a default style on 1.1.0 and 1.1.1, and the source's own
+ *   style after 1.1.1. The recipe makes the copy with `getVisualStyle` and
+ *   `applyVisualStyle`, which is right on all of them.
+ * - **A style's dependencies are not in `getVisualStyle`.** After 1.1.1 a
+ *   style also holds options such as "lock node width and height".
+ *   `applyVisualStyle` keeps the ones its network uses, which here are the
+ *   source's already. Between two unrelated networks, pass them too:
+ *   `getDependencies(source)`, into the `dependencies` option of
+ *   `applyVisualStyle`.
+ * - **Bypasses depend on the release.** On 1.1.0 and 1.1.1 a node highlighted
+ *   in the source is not highlighted in the subnetwork. After 1.1.1 the host
+ *   gives the subnetwork the bypasses of the elements it takes, with or
+ *   without `copyStyle`.
  * - **One call, not a loop.** `createNetworkFromNodeList` copies everything
  *   in one step, and fails without creating anything if an id is unknown.
  *   The other way, `export.exportToCx2` and `createNetworkFromCx2`, takes
@@ -2251,7 +2263,11 @@ export interface SubnetworkOptions {
   name?: string
   /** Which edges to take. Defaults to every edge between selected nodes. */
   edges?: 'induced' | 'selected'
-  /** Copy the source network's active style. Defaults to true. */
+  /**
+   * Give the new network its own copy of the source's active style. Defaults
+   * to true. With false it keeps the style the host gives it, which depends
+   * on the release: see "Side effects".
+   */
   copyStyle?: boolean
 }
 
@@ -2327,7 +2343,7 @@ export function subnetworkFromSelection(
 
 ## Select nodes or edges by a column's value
 
-Source: https://raw.githubusercontent.com/cytoscape/cytoscape-web-app-examples/8bfc1aa5fa7a51444d75374f668f45113ac2fe48/cookbook/recipes/selection/select-by-attribute.ts
+Source: https://raw.githubusercontent.com/cytoscape/cytoscape-web-app-examples/66c0f794ad38812cb3c02a020fe23f1ae820bff5/cookbook/recipes/selection/select-by-attribute.ts
 
 ````typescript
 /**
@@ -2452,7 +2468,7 @@ export function selectByAttribute(
 
 ## Select the neighbors of the selected nodes
 
-Source: https://raw.githubusercontent.com/cytoscape/cytoscape-web-app-examples/8bfc1aa5fa7a51444d75374f668f45113ac2fe48/cookbook/recipes/selection/select-neighbors.ts
+Source: https://raw.githubusercontent.com/cytoscape/cytoscape-web-app-examples/66c0f794ad38812cb3c02a020fe23f1ae820bff5/cookbook/recipes/selection/select-neighbors.ts
 
 ````typescript
 /**
@@ -2585,7 +2601,7 @@ export function selectNeighbors(
 
 ## Color nodes by category
 
-Source: https://raw.githubusercontent.com/cytoscape/cytoscape-web-app-examples/8bfc1aa5fa7a51444d75374f668f45113ac2fe48/cookbook/recipes/style/color-by-category.ts
+Source: https://raw.githubusercontent.com/cytoscape/cytoscape-web-app-examples/66c0f794ad38812cb3c02a020fe23f1ae820bff5/cookbook/recipes/style/color-by-category.ts
 
 ````typescript
 /**
@@ -2737,7 +2753,7 @@ export function colorByCategory(
 
 ## Color nodes by a numeric column
 
-Source: https://raw.githubusercontent.com/cytoscape/cytoscape-web-app-examples/8bfc1aa5fa7a51444d75374f668f45113ac2fe48/cookbook/recipes/style/color-nodes-by-numeric-column.ts
+Source: https://raw.githubusercontent.com/cytoscape/cytoscape-web-app-examples/66c0f794ad38812cb3c02a020fe23f1ae820bff5/cookbook/recipes/style/color-nodes-by-numeric-column.ts
 
 ````typescript
 /**
@@ -2913,7 +2929,7 @@ export function colorNodesByNumericColumn(
 
 ## Emphasize nodes past a threshold
 
-Source: https://raw.githubusercontent.com/cytoscape/cytoscape-web-app-examples/8bfc1aa5fa7a51444d75374f668f45113ac2fe48/cookbook/recipes/style/emphasize-by-threshold.ts
+Source: https://raw.githubusercontent.com/cytoscape/cytoscape-web-app-examples/66c0f794ad38812cb3c02a020fe23f1ae820bff5/cookbook/recipes/style/emphasize-by-threshold.ts
 
 ````typescript
 /**
@@ -3066,7 +3082,7 @@ export function emphasizeByThreshold(
 
 ## Hide nodes below a threshold
 
-Source: https://raw.githubusercontent.com/cytoscape/cytoscape-web-app-examples/8bfc1aa5fa7a51444d75374f668f45113ac2fe48/cookbook/recipes/style/hide-by-threshold.ts
+Source: https://raw.githubusercontent.com/cytoscape/cytoscape-web-app-examples/66c0f794ad38812cb3c02a020fe23f1ae820bff5/cookbook/recipes/style/hide-by-threshold.ts
 
 ````typescript
 /**
@@ -3273,7 +3289,7 @@ export function hideByThreshold(
 
 ## Highlight some nodes, and remove the highlight later
 
-Source: https://raw.githubusercontent.com/cytoscape/cytoscape-web-app-examples/8bfc1aa5fa7a51444d75374f668f45113ac2fe48/cookbook/recipes/style/highlight-with-bypass.ts
+Source: https://raw.githubusercontent.com/cytoscape/cytoscape-web-app-examples/66c0f794ad38812cb3c02a020fe23f1ae820bff5/cookbook/recipes/style/highlight-with-bypass.ts
 
 ````typescript
 /**
@@ -3423,7 +3439,7 @@ export function highlightWithBypass(
 
 ## Label nodes or edges from a column
 
-Source: https://raw.githubusercontent.com/cytoscape/cytoscape-web-app-examples/8bfc1aa5fa7a51444d75374f668f45113ac2fe48/cookbook/recipes/style/label-from-column.ts
+Source: https://raw.githubusercontent.com/cytoscape/cytoscape-web-app-examples/66c0f794ad38812cb3c02a020fe23f1ae820bff5/cookbook/recipes/style/label-from-column.ts
 
 ````typescript
 /**
@@ -3523,7 +3539,7 @@ export function labelFromColumn(
 
 ## Set the style's defaults
 
-Source: https://raw.githubusercontent.com/cytoscape/cytoscape-web-app-examples/8bfc1aa5fa7a51444d75374f668f45113ac2fe48/cookbook/recipes/style/set-style-defaults.ts
+Source: https://raw.githubusercontent.com/cytoscape/cytoscape-web-app-examples/66c0f794ad38812cb3c02a020fe23f1ae820bff5/cookbook/recipes/style/set-style-defaults.ts
 
 ````typescript
 /**
@@ -3645,7 +3661,7 @@ export function setStyleDefaults(
 
 ## Size nodes by their degree
 
-Source: https://raw.githubusercontent.com/cytoscape/cytoscape-web-app-examples/8bfc1aa5fa7a51444d75374f668f45113ac2fe48/cookbook/recipes/style/size-nodes-by-degree.ts
+Source: https://raw.githubusercontent.com/cytoscape/cytoscape-web-app-examples/66c0f794ad38812cb3c02a020fe23f1ae820bff5/cookbook/recipes/style/size-nodes-by-degree.ts
 
 ````typescript
 /**
@@ -3816,7 +3832,7 @@ export function sizeNodesByDegree(
 
 ## Open a node's page in an external database from its context menu
 
-Source: https://raw.githubusercontent.com/cytoscape/cytoscape-web-app-examples/8bfc1aa5fa7a51444d75374f668f45113ac2fe48/cookbook/recipes/ui/link-out-from-node.ts
+Source: https://raw.githubusercontent.com/cytoscape/cytoscape-web-app-examples/66c0f794ad38812cb3c02a020fe23f1ae820bff5/cookbook/recipes/ui/link-out-from-node.ts
 
 ````typescript
 /**
@@ -3919,7 +3935,7 @@ export function addLinkOut(
 
 ## Ask for input in a dialog from an Apps menu item
 
-Source: https://raw.githubusercontent.com/cytoscape/cytoscape-web-app-examples/8bfc1aa5fa7a51444d75374f668f45113ac2fe48/cookbook/recipes/ui/menu-action-with-dialog.tsx
+Source: https://raw.githubusercontent.com/cytoscape/cytoscape-web-app-examples/66c0f794ad38812cb3c02a020fe23f1ae820bff5/cookbook/recipes/ui/menu-action-with-dialog.tsx
 
 ````typescript
 /**
@@ -4101,7 +4117,7 @@ export function openSelectByNameDialog(
 
 ## Show your app's panel after an action
 
-Source: https://raw.githubusercontent.com/cytoscape/cytoscape-web-app-examples/8bfc1aa5fa7a51444d75374f668f45113ac2fe48/cookbook/recipes/ui/open-own-panel-after-action.ts
+Source: https://raw.githubusercontent.com/cytoscape/cytoscape-web-app-examples/66c0f794ad38812cb3c02a020fe23f1ae820bff5/cookbook/recipes/ui/open-own-panel-after-action.ts
 
 ````typescript
 /**
@@ -4171,7 +4187,7 @@ export function openOwnPanel(
 
 ## Keep an app's results for each network
 
-Source: https://raw.githubusercontent.com/cytoscape/cytoscape-web-app-examples/8bfc1aa5fa7a51444d75374f668f45113ac2fe48/cookbook/recipes/ui/persist-results-per-network.ts
+Source: https://raw.githubusercontent.com/cytoscape/cytoscape-web-app-examples/66c0f794ad38812cb3c02a020fe23f1ae820bff5/cookbook/recipes/ui/persist-results-per-network.ts
 
 ````typescript
 /**
