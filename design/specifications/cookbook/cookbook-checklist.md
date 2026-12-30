@@ -1051,7 +1051,7 @@ Copy the record here each time it is refreshed.
 | Host entry for the floor (1.1.0, `6619411b`) | `1.1.0` / `6619411b`, 27 cases |
 | Host entry for the latest release (1.1.1, `c3118c51`) | `1.1.1` / `c3118c51`, 27 cases |
 | Cookbook digest | `sha256:7f725797e4ad6b192de2c5074c7ef6a43ab677deb4db1df30df4644bc1b36d00` |
-| Run date | 2026-12-26 (the selection color, added to two recipes; 25 recipes and 2 behavior cases) |
+| Run date | 2026-12-29 (shared visual styles, host #1060; 25 recipes and 2 behavior cases) |
 
 ---
 
